@@ -1,0 +1,3760 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="referrer" content="no-referrer">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WR 上路助手 · 蓋倫優先</title>
+<style>
+:root {
+  --bg: #0f1419;
+  --surface: #1a222c;
+  --surface2: #243040;
+  --border: #334155;
+  --text: #e8eef5;
+  --muted: #94a3b8;
+  --accent: #38bdf8;
+  --good: #34d399;
+  --even: #fbbf24;
+  --hard: #f87171;
+  --low: #a78bfa;
+  --garen: #60a5fa;
+  --radius: 12px;
+  --tap: 44px;
+  --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: var(--font); }
+body { min-height: 100dvh; }
+a { color: var(--accent); }
+.wrap { max-width: 1100px; margin: 0 auto; padding: 12px 14px 40px; }
+header {
+  display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: baseline;
+  padding: 8px 0 14px; border-bottom: 1px solid var(--border); margin-bottom: 14px;
+}
+header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
+.meta { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
+.meta strong { color: var(--text); font-weight: 600; }
+
+.tabs {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
+}
+.tab {
+  min-height: var(--tap); padding: 0 14px; border-radius: 999px;
+  border: 1px solid var(--border); background: var(--surface);
+  color: var(--text); font-size: 0.9rem; cursor: pointer;
+}
+.tab.active { background: var(--accent); color: #0b1220; border-color: var(--accent); font-weight: 700; }
+
+.panel { display: none; }
+.panel.active { display: block; }
+
+.search-row {
+  display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center;
+}
+.search-row input {
+  flex: 1; min-width: 160px; min-height: var(--tap);
+  padding: 10px 14px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface); color: var(--text);
+  font-size: 1rem;
+}
+.chip {
+  min-height: 36px; padding: 0 12px; border-radius: 999px;
+  border: 1px solid var(--border); background: transparent; color: var(--muted);
+  font-size: 0.8rem; cursor: pointer;
+}
+.chip.on { background: var(--low); color: #1a1028; border-color: var(--low); font-weight: 700; }
+
+.layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+@media (min-width: 820px) {
+  .layout { grid-template-columns: 1.1fr 0.9fr; align-items: start; }
+  .detail-sticky { position: sticky; top: 10px; }
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 10px;
+}
+.card {
+  min-height: 118px; padding: 10px 8px 12px; border-radius: var(--radius);
+  border: 1px solid var(--border); background: var(--surface);
+  cursor: pointer; text-align: center;
+  transition: border-color .12s, background .12s, box-shadow .12s;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  display: flex; flex-direction: column; align-items: center; justify-content: flex-start;
+  gap: 2px;
+}
+.card:hover, .card:focus-visible {
+  border-color: var(--accent); background: var(--surface2); outline: none;
+}
+.card.selected {
+  border-color: var(--accent); box-shadow: 0 0 0 2px rgba(56,189,248,.4);
+  background: var(--surface2);
+}
+.av {
+  display: inline-flex; width: 64px; height: 64px; border-radius: 16px;
+  overflow: hidden; background: #1e293b; flex-shrink: 0;
+  align-items: center; justify-content: center; margin-bottom: 4px;
+  box-shadow: 0 0 0 1px rgba(148,163,184,.25);
+}
+.av img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.av.fallback::before { content: attr(data-ini); font-weight: 700; color: #94a3b8; font-size: 1.15rem; }
+.av.sm { width: 40px; height: 40px; border-radius: 10px; margin: 0; }
+.av.lg { width: 76px; height: 76px; border-radius: 18px; margin: 0; }
+.card .zh {
+  display: block; font-weight: 800; font-size: 0.98rem; line-height: 1.25;
+  color: var(--text); max-width: 100%;
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.card .en { display: block; font-size: 0.74rem; color: #cbd5e1; margin-top: 1px; font-weight: 600; }
+.card .tags { display: flex; flex-wrap: wrap; gap: 3px; justify-content: center; margin-top: 6px; }
+.tag {
+  font-size: 0.62rem; padding: 2px 6px; border-radius: 999px;
+  background: #1e293b; color: var(--muted); font-weight: 600;
+}
+.tag.easy-mech { background: rgba(167,139,250,.22); color: #ddd6fe; }
+.tag.push { background: rgba(52,211,153,.18); color: #a7f3d0; }
+.tag.hard-mech { background: rgba(248,113,113,.18); color: #fecaca; }
+
+.detail {
+  border: 1px solid var(--border); border-radius: 14px;
+  background: var(--surface); padding: 14px 14px 18px; min-height: 240px;
+}
+.detail.empty {
+  color: var(--muted); display: flex; align-items: center; justify-content: center;
+  text-align: center; padding: 32px 16px; font-size: 0.95rem; line-height: 1.5;
+}
+.detail-head { display: flex; gap: 12px; align-items: flex-start; margin-bottom: 8px; }
+.detail-close {
+  margin-left: auto; flex-shrink: 0;
+  min-height: 40px; min-width: 40px; padding: 0 12px;
+  border-radius: 999px; border: 1px solid var(--border);
+  background: var(--surface2); color: var(--text);
+  font-size: 0.82rem; font-weight: 700; cursor: pointer;
+}
+.detail-close:hover, .detail-close:focus-visible {
+  border-color: var(--accent); outline: none;
+}
+.detail h2 { margin: 0 0 4px; font-size: 1.28rem; line-height: 1.25; }
+.detail .sub { color: var(--muted); font-size: 0.88rem; margin-bottom: 0; line-height: 1.4; }
+.badge-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+.badge {
+  font-size: 0.75rem; padding: 4px 10px; border-radius: 999px; font-weight: 700;
+}
+.badge.good { background: rgba(52,211,153,.18); color: var(--good); }
+.badge.even { background: rgba(251,191,36,.18); color: var(--even); }
+.badge.hard { background: rgba(248,113,113,.18); color: var(--hard); }
+.badge.info { background: rgba(56,189,248,.15); color: var(--accent); }
+.badge.low { background: rgba(167,139,250,.2); color: #ddd6fe; }
+
+.section {
+  margin-top: 14px; padding-top: 12px;
+  border-top: 1px solid rgba(51,65,85,.85);
+}
+.section h3 {
+  margin: 0 0 10px; font-size: 1rem; color: var(--text);
+  letter-spacing: 0.02em; font-weight: 800;
+  display: flex; align-items: center; gap: 8px;
+}
+.section h3 .dot {
+  width: 8px; height: 8px; border-radius: 50%; background: var(--accent); flex-shrink: 0;
+}
+.section.fav h3 .dot { background: var(--good); }
+.section.hardsec h3 .dot { background: var(--hard); }
+.section.weaksec h3 .dot { background: var(--even); }
+.section.guidesec h3 .dot { background: var(--accent); }
+.section.picksec h3 .dot { background: var(--low); }
+
+.section.buildsec h3 .dot { background: #34d399; }
+.section.vssec h3 .dot { background: #f472b6; }
+.item-row {
+  display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 8px;
+}
+.item-card {
+  width: 108px; max-width: calc(33.33% - 8px);
+  display: flex; flex-direction: column; align-items: center; gap: 6px;
+  padding: 10px 8px; border-radius: 12px;
+  background: var(--surface2); border: 1px solid rgba(51,65,85,.95);
+  text-align: center; box-sizing: border-box;
+}
+.item-card .ord {
+  align-self: flex-start; font-size: 0.68rem; font-weight: 800;
+  color: var(--muted); line-height: 1;
+}
+.item-icon-wrap {
+  width: 48px; height: 48px; border-radius: 10px; overflow: hidden;
+  background: #0f172a; border: 1px solid rgba(148,163,184,.35);
+  display: grid; place-items: center; flex-shrink: 0;
+}
+.item-icon-wrap img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.item-icon-fallback {
+  font-size: 0.72rem; font-weight: 800; color: #93c5fd; letter-spacing: 0.02em;
+}
+.item-names { width: 100%; min-width: 0; }
+.item-names .zh {
+  display: block; font-size: 0.78rem; font-weight: 800; color: var(--text);
+  line-height: 1.25; word-break: break-word;
+}
+.item-names .en {
+  display: block; font-size: 0.68rem; font-weight: 600; color: #94a3b8;
+  line-height: 1.25; margin-top: 2px; word-break: break-word;
+}
+.item-names .warn {
+  display: block; font-size: 0.62rem; color: var(--even); margin-top: 3px; font-weight: 700;
+}
+.vs-item {
+  display: flex; gap: 10px; align-items: flex-start;
+  padding: 10px; border-radius: 12px; background: var(--surface2);
+  border: 1px solid rgba(51,65,85,.9); margin-bottom: 8px;
+}
+.vs-item .vs-icons { display: flex; flex-wrap: wrap; gap: 8px; flex-shrink: 0; }
+.vs-item .vs-why { font-size: 0.86rem; color: #cbd5e1; line-height: 1.45; min-width: 0; flex: 1; }
+.vs-item .mini-card { width: 72px; }
+.vs-item .mini-card .item-icon-wrap { width: 40px; height: 40px; border-radius: 8px; }
+.vs-item .mini-card .item-names .zh { font-size: 0.7rem; }
+.vs-item .mini-card .item-names .en { font-size: 0.62rem; }
+.build-meta { font-size: 0.78rem; color: var(--muted); margin: 6px 0 0; line-height: 1.45; }
+@media (max-width: 419px) {
+  .item-card { width: calc(50% - 6px); max-width: none; }
+}
+
+/* Study highlights — eye-catching but cohesive on dark UI */
+.hl {
+  display: inline; padding: 0.08em 0.38em; border-radius: 6px;
+  font-weight: 800; letter-spacing: 0.01em;
+  box-decoration-break: clone; -webkit-box-decoration-break: clone;
+}
+.hl-q { color: #fff7ed; background: rgba(251, 146, 60, 0.28); box-shadow: inset 0 0 0 1px rgba(251, 146, 60, 0.55); }
+.hl-w { color: #ecfeff; background: rgba(34, 211, 238, 0.24); box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.5); }
+.hl-e { color: #f0fdf4; background: rgba(74, 222, 128, 0.24); box-shadow: inset 0 0 0 1px rgba(74, 222, 128, 0.5); }
+.hl-r { color: #fdf4ff; background: rgba(232, 121, 249, 0.26); box-shadow: inset 0 0 0 1px rgba(232, 121, 249, 0.55); }
+.hl-spell { color: #eff6ff; background: rgba(96, 165, 250, 0.28); box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.55); }
+.hl-mech { color: #fffbeb; background: rgba(250, 204, 21, 0.2); box-shadow: inset 0 0 0 1px rgba(250, 204, 21, 0.45); }
+
+
+.weak-list { margin: 0; padding-left: 1.15em; color: var(--text); font-size: 0.95rem; line-height: 1.5; }
+.weak-list li { margin-bottom: 6px; }
+.guide-box {
+  font-size: 0.95rem; line-height: 1.55; color: var(--text);
+  background: var(--surface2); border-radius: 10px; padding: 12px 14px;
+}
+
+.counter-list { display: flex; flex-direction: column; gap: 8px; }
+.counter-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  padding: 10px 12px; border-radius: 10px; background: var(--surface2);
+  border: 1px solid transparent; cursor: pointer;
+}
+.counter-item:hover { border-color: var(--border); }
+.counter-item .row-main { display: flex; gap: 10px; align-items: flex-start; flex: 1; min-width: 0; }
+.counter-item .name { font-weight: 800; font-size: 0.95rem; line-height: 1.25; }
+.counter-item .why { font-size: 0.8rem; color: #cbd5e1; margin-top: 3px; line-height: 1.4; }
+.counter-item .mark {
+  flex-shrink: 0; font-size: 0.72rem; font-weight: 800; padding: 4px 8px; border-radius: 999px;
+  background: rgba(52,211,153,.15); color: var(--good);
+}
+.counter-item.bad .mark { background: rgba(248,113,113,.18); color: var(--hard); }
+.counter-item.garen-easy {
+  border-color: rgba(96,165,250,.5); background: rgba(96,165,250,.12);
+}
+.counter-item.garen-hard {
+  border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.1);
+}
+.counter-item.garen-easy .mark { background: rgba(96,165,250,.25); color: #bfdbfe; }
+.counter-item.garen-hard .mark { background: rgba(248,113,113,.2); color: #fecaca; }
+
+.callout {
+  margin-top: 12px; padding: 12px; border-radius: 10px;
+  border-left: 4px solid var(--garen); background: rgba(96,165,250,.1);
+  font-size: 0.92rem; line-height: 1.5;
+}
+.callout.warn { border-left-color: var(--hard); background: rgba(248,113,113,.1); }
+.callout.ok { border-left-color: var(--good); background: rgba(52,211,153,.1); }
+.callout .title { font-weight: 800; margin-bottom: 4px; }
+
+.hint { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
+.mobile-jump {
+  display: none; margin: 8px 0 0; width: 100%; min-height: 44px;
+  border-radius: 10px; border: 1px solid var(--accent);
+  background: rgba(56,189,248,.12); color: var(--accent);
+  font-weight: 800; font-size: 0.9rem; cursor: pointer;
+}
+@media (max-width: 819px) {
+  .mobile-jump.show { display: block; }
+  .detail { scroll-margin-top: 12px; }
+}
+
+.economy { display: grid; gap: 8px; }
+.econ-card {
+  padding: 12px; border-radius: 10px; background: var(--surface2); font-size: 0.9rem; line-height: 1.45;
+}
+.econ-card strong { color: var(--accent); }
+
+.note-disagree {
+  font-size: 0.8rem; color: var(--even); margin-top: 8px; line-height: 1.4;
+}
+.empty-inline {
+  font-size: 0.88rem; color: var(--muted); line-height: 1.45;
+  padding: 8px 10px; background: rgba(15,23,42,.35); border-radius: 8px;
+}
+
+.garen-sheet .mu {
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  background: var(--surface); margin-bottom: 8px; cursor: pointer;
+}
+.garen-sheet .mu:hover { border-color: var(--accent); }
+.garen-sheet .mu-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.garen-sheet .mu-head .vs { font-weight: 700; }
+.garen-sheet .mu-body { display: none; margin-top: 10px; font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
+.garen-sheet .mu.open .mu-body { display: block; color: var(--text); }
+.garen-sheet .mu-body p { margin: 0 0 8px; }
+.filters-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+.footer-note {
+  margin-top: 16px; font-size: 0.75rem; color: var(--muted); line-height: 1.4;
+}
+
+.sources {
+  margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
+  font-size: 0.72rem; color: var(--muted); line-height: 1.5;
+}
+.sources summary { cursor: pointer; color: var(--text); font-weight: 600; }
+.note-disagree {
+  font-size: 0.8rem; color: var(--even); margin-top: 8px; line-height: 1.4;
+}
+
+.garen-sheet .mu {
+  border: 1px solid var(--border); border-radius: 10px; padding: 12px;
+  background: var(--surface); margin-bottom: 8px; cursor: pointer;
+}
+.garen-sheet .mu:hover { border-color: var(--accent); }
+.garen-sheet .mu-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.garen-sheet .mu-head .vs { font-weight: 700; }
+.garen-sheet .mu-body { display: none; margin-top: 10px; font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
+.garen-sheet .mu.open .mu-body { display: block; color: var(--text); }
+.garen-sheet .mu-body p { margin: 0 0 8px; }
+.filters-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+
+.footer-note {
+  margin-top: 16px; font-size: 0.75rem; color: var(--muted); line-height: 1.4;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>WR 上路助手</h1>
+    <div class="meta">
+      <strong>Patch 7.3g</strong> · 資料再核：2026-12-06（香港時間）· 示範版<br>
+      優先低操作、可推塔（蓋倫優先）
+    </div>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab active" data-tab="today" role="tab">今日點揀</button>
+    <button type="button" class="tab" data-tab="garen" role="tab">蓋倫對線表</button>
+    <button type="button" class="tab" data-tab="econ" role="tab">經濟提醒</button>
+  </div>
+
+  <!-- TODAY PICK -->
+  <section id="panel-today" class="panel active" role="tabpanel">
+    <p class="hint">撳頭像打開詳細資料，再撳同一隻就收返；換另一隻會改睇嗰隻。右邊（手機喺下面）會出：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝，同「建議你用邊隻打佢」。預設「低操作」收起高操作——撳「全部上路」或搜尋就睇到。</p>
+    <div class="search-row">
+      <input type="search" id="search" placeholder="搜尋（中／英，例如 杰西、劫、雷玟）…" autocomplete="off" enterkeyhint="search">
+      <button type="button" class="chip on" id="filter-low" title="只顯示低操作／易推塔">低操作</button>
+      <button type="button" class="chip" id="filter-all">全部上路</button>
+    </div>
+    <div class="layout">
+      <div>
+        <div class="grid" id="champ-grid" aria-label="上路英雄列表"></div>
+        <button type="button" class="mobile-jump" id="jump-detail">睇呢隻嘅弱點／攻略 ↓</button>
+      </div>
+      <div class="detail-sticky">
+        <div class="detail empty" id="detail">
+          撳一個英雄打開詳細資料，再撳同一隻就收返。
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAREN MATCHUPS -->
+  <section id="panel-garen" class="panel" role="tabpanel">
+    <p class="hint">蓋倫 vs 常見上路。難度主要跟 WrTrueMeta 中國 Legendary 對線勝率 + wildriftguides／TheNexus 指南共識。數字係<strong>蓋倫對該英雄嘅勝率</strong>（愈低愈難）。</p>
+    <div class="filters-inline">
+      <button type="button" class="chip on" data-gfilter="all">全部</button>
+      <button type="button" class="chip" data-gfilter="good">蓋倫好打</button>
+      <button type="button" class="chip" data-gfilter="even">均勢</button>
+      <button type="button" class="chip" data-gfilter="hard">蓋倫難打</button>
+    </div>
+    <div class="garen-sheet" id="garen-sheet"></div>
+  </section>
+
+  <!-- ECONOMY -->
+  <section id="panel-econ" class="panel" role="tabpanel">
+    <p class="hint">對線前望一眼經濟；輸線都記住推線食兵。</p>
+    <div class="economy">
+      <div class="econ-card"><strong>兵線檢查點（約）</strong><br>
+        5 分鐘 ~40 CS · 10 分鐘 ~80–90 CS · 15 分鐘 ~120+ CS。<br>
+        低過呢啲就要問：係咪打得太多、回城太耐、定係漏兵？
+      </div>
+      <div class="econ-card"><strong>蓋倫節奏（來源：wildriftguides 玩法）</strong><br>
+        短換血 → 靠被動回血 → 再換。唔好硬拖長 1v1。<br>
+        贏線／均勢：清完線先幫手或推塔（Demolish 符文）。輸線：保經驗，清線就走，唔追。
+      </div>
+      <div class="econ-card"><strong>道具節奏提醒（SeeMeta／wildriftguides · Patch 7.3g）</strong><br>
+        常見核心：Black Cleaver → Dead Man's Plate / Hullbreaker → Spear of Shojin 等。<br>
+        Black Cleaver 出完，E 疊甲破極快——可以開始更積極推旁路。<br>
+        唔好連死追殺：死一次 ≈ 一波半兵 + 野區節奏，寧願食線推塔。
+      </div>
+      <div class="econ-card"><strong>一句口訣</strong><br>
+        「打唔過就推線；打得過都要先清線。」塔金同兵線永遠喺度，1v1 唔一定。
+      </div>
+    </div>
+  </section>
+
+  <details class="sources">
+    <summary>資料來源同限制（點開）</summary>
+    <p>版本：官方 Patch Notes 7.3g（2026-11-25）：
+      <a href="https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3g/" target="_blank" rel="noopener">官方 7.3g</a>
+      （蓋倫 Judgment AD 比例同破甲上調）
+    </p>
+    <p>對線勝率：
+      <a href="https://wrtruemeta.com/champions/garen/counters" target="_blank" rel="noopener">WrTrueMeta Garen counters</a>
+      （中國 Legendary，擷取約 2026-11-27；數字係該英雄對線勝率）
+    </p>
+    <p>Baron 梯隊／蓋倫勝率：
+      <a href="https://seemeta.com/en/wild-rift/tier-list/baron" target="_blank" rel="noopener">SeeMeta Baron tier</a>、
+      <a href="https://seemeta.com/en/wild-rift/champions/garen" target="_blank" rel="noopener">SeeMeta Garen</a>
+      （中國 Diamond+，更新約 2026-12-04／05）
+    </p>
+    <p>質性對線／出裝：
+      <a href="https://www.wildriftguides.com/champion/garen/baron" target="_blank" rel="noopener">wildriftguides Garen Baron</a>、
+      <a href="https://thenexus.store/wild-rift/counters/garen" target="_blank" rel="noopener">TheNexus Garen counters</a>
+    </p>
+    <p>繁中名：
+      <a href="https://wildrift.leagueoflegends.com/zh-tw/champions/" target="_blank" rel="noopener">官方 zh-TW 英雄頁</a>
+      （杰西、劫、雷玟、克黎思妲、犽宿、泰達米爾、歐拉夫、賽勒斯、史矛德均核對過單頁）
+    </p>
+    <p>杰西補充：
+      <a href="https://seemeta.com/en/wild-rift/champions/jayce" target="_blank" rel="noopener">SeeMeta Jayce</a>（2026-12-04 更新；Diamond+ 12-03 數據：Baron C 49.3%／3.5%）、
+      <a href="https://wrtruemeta.com/champions/jayce" target="_blank" rel="noopener">WrTrueMeta Jayce</a>（Baron 標 Hard；Global 專精榜較高，唔等於一般單排勝率）、
+      <a href="https://wrpocket.app/en/champions-win-rate-ranking" target="_blank" rel="noopener">WR Pocket／Tencent</a>（約 49.3% Diamond+／Master+）
+    </p>
+    <p>頭像：Riot Data Dragon 16.23.1（
+      <a href="https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/Jayce.png" target="_blank" rel="noopener">例如 Jayce.png</a>
+      ）。係 LoL 官方 CDN 通用方圖，唔係 WR 專用包；載入失敗會顯示字首。呢個工具唔係 Riot 官方產品。
+    </p>
+    <p>選中英雄後固定顯示：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝；另有「建議你用邊隻打佢」。出裝核心來自 SeeMeta Baron FAQ（2026-12-03／04）；圖示用 Data Dragon 16.23.1（逐個核過 200）；中文名優先官方 WR／Data Dragon zh_TW。專克裝按傷害／回復／盾角色整理。內文技能鍵同關鍵字有色塊標示。</p>
+    <p>限制：Wild Rift 冇官方公開 pair-by-pair 全球 API；不同站樣本（Legendary vs Diamond+）會唔一致，SeeMeta 對線榜日與日之間都會郁。指南同勝率衝突時會喺介面標明。劫嘅對線好多來自 Mid／Jungle。呢個係示範，唔係最終版。</p>
+  </details>
+  <p class="footer-note">非 Riot 官方工具 · 唔使登入 · 單檔可打開；頭像要連網，斷網會顯示字首後備</p>
+</div>
+
+<script>
+/* ========== DATA (sourced; see details) ========== */
+const CHAMPS = [
+  { id:"garen", zh:"蓋倫", en:"Garen", lowMech:true, mech:"低", push:true, role:"鬥士／坦克",
+    weak:["冇位移，被風箏／拉開好無奈","套路固定（沉默→轉），Q/W 交完就弱","硬控同持續傷害會關被動回血"],
+    tips:"短換血靠被動回；沉默斷連招；贏線就推塔。" },
+  { id:"darius", zh:"達瑞斯", en:"Darius", lowMech:false, mech:"中", push:true, role:"鬥士",
+    weak:["遠程消耗同風箏","短換血唔畀佢疊滿流血","被拉扯／風箏時大招威脅下降"],
+    tips:"唔好長換；被勾到就準備閃或者短換離場。" },
+  { id:"mordekaiser", zh:"魔鬥凱薩", en:"Mordekaiser", lowMech:true, mech:"低–中", push:true, role:"鬥士／法師",
+    weak:["機動刺客同位移打手可以躲技能","魔抗＋重傷剋治療","大招隔離前盡量留位移／解控"],
+    tips:"魔抗鞋；唔好喺大招圈內硬換除非有優勢。" },
+  { id:"sett", zh:"賽特", en:"Sett", lowMech:true, mech:"低–中", push:true, role:"鬥士",
+    weak:["繞背／風箏佢 W 真傷中心","坦克同消耗可以逼佢交 W","硬控打斷節奏"],
+    tips:"睇住佢 W；W 交完再打。" },
+  { id:"malphite", zh:"墨菲特", en:"Malphite", lowMech:true, mech:"低", push:false, role:"坦克",
+    weak:["魔傷／真傷破甲坦","被動盾冷卻時可壓","前期線權有時被打"],
+    tips:"唔好純物攻硬疊；團戰躲大。" },
+  { id:"ksante", zh:"卡桑帝", en:"K'Sante", lowMech:false, mech:"高", push:true, role:"坦克／鬥士",
+    weak:["前期裝未成型較弱","沉默／硬控斷連招","遠程消耗"],
+    tips:"早期壓；後期小心大招帶走。" },
+  { id:"jax", zh:"賈克斯", en:"Jax", lowMech:false, mech:"中", push:true, role:"鬥士",
+    weak:["E 反擊期間唔好普攻硬換","前期等級裝等未起","被風箏同魔傷"],
+    tips:"等佢 E 先打；後期側線好強。" },
+  { id:"fiora", zh:"菲歐拉", en:"Fiora", lowMech:false, mech:"高", push:true, role:"鬥士",
+    weak:["Riposte 交完有空窗","被風箏同團隊集火","前期對線失誤懲罰大"],
+    tips:"誘 Riposte；唔好直線送破綻。" },
+  { id:"camille", zh:"卡蜜兒", en:"Camille", lowMech:false, mech:"高", push:true, role:"鬥士",
+    weak:["鉤牆交完較脆","短換血同預判位移","前期被壓線"],
+    tips:"牆邊交戰好危險；清線優先。" },
+  { id:"nasus", zh:"納瑟斯", en:"Nasus", lowMech:true, mech:"低", push:false, role:"鬥士／坦克",
+    weak:["前期極弱，好易被壓兵","早期 gank／入侵","後期要控佢疊層同大招"],
+    tips:"前 6–8 級盡壓；唔畀免費疊 Q。" },
+  { id:"teemo", zh:"提摩", en:"Teemo", lowMech:true, mech:"低", push:false, role:"射手／法師",
+    weak:["近身爆發同閃進","掃眼／掃菇","團戰站位差會秒"],
+    tips:"出掃眼；閃進秒殺窗。" },
+  { id:"shen", zh:"慎", en:"Shen", lowMech:true, mech:"中", push:false, role:"坦克",
+    weak:["線上壓力唔高時可推塔換地圖","大招支援時單帶／推線","真傷同持續傷害"],
+    tips:"慎大招就推塔或換線。" },
+  { id:"vayne", zh:"汎", en:"Vayne", lowMech:false, mech:"高", push:false, role:"射手",
+    weak:["前期超脆，逼線／gank","閃＋硬控","裝未成型前"],
+    tips:"唔好開闊地追；等佢位移交完。" },
+  { id:"aatrox", zh:"厄薩斯", en:"Aatrox", lowMech:false, mech:"中", push:true, role:"鬥士",
+    weak:["躲甜區技能","重傷剋回復","短換血唔畀回"],
+    tips:"走位躲 Q；出重傷。" },
+  { id:"renekton", zh:"雷尼克頓", en:"Renekton", lowMech:false, mech:"中", push:true, role:"鬥士",
+    weak:["怒氣低時反打","後期團戰威脅下降","風箏"],
+    tips:"睇怒氣條；後期轉團戰。" },
+  { id:"volibear", zh:"弗力貝爾", en:"Volibear", lowMech:true, mech:"低–中", push:true, role:"鬥士／坦克",
+    weak:["風箏同減速","被風箏時大招衝線難","魔抗／風箏裝"],
+    tips:"唔好喺塔下硬換佢大。" },
+  { id:"mundo", zh:"蒙多醫生", en:"Dr. Mundo", lowMech:true, mech:"低", push:true, role:"鬥士／坦克",
+    weak:["重傷","百分比傷害","被風箏清線慢時"],
+    tips:"早出重傷；唔拖長戰。" },
+  { id:"gwen", zh:"關", en:"Gwen", lowMech:false, mech:"中–高", push:true, role:"鬥士／法師",
+    weak:["迷霧外交戰","早期被壓","打斷接近"],
+    tips:"霧外換；唔追霧入面。" },
+  { id:"kayle", zh:"凱爾", en:"Kayle", lowMech:false, mech:"中", push:false, role:"鬥士／法師",
+    weak:["前期極弱","六級前可殺","後期要開團早／側壓"],
+    tips:"前中期全力壓；後期唔單挑。" },
+  { id:"riven", zh:"雷玟", en:"Riven", aka:["銳雯","Rivern"], lowMech:false, mech:"高", push:true, role:"鬥士",
+    weak:["技能交完冷卻窗","短換血耗死","硬控"],
+    tips:"等三 Q 交完再打。" },
+  { id:"irelia", zh:"伊瑞莉雅", en:"Irelia", lowMech:false, mech:"高", push:true, role:"鬥士",
+    weak:["兵線被控時難疊被動","沉默／硬控斷重置","前期對線懲罰"],
+    tips:"控線；沉默打斷連段。" },
+  { id:"chogath", zh:"科加斯", en:"Cho'Gath", lowMech:true, mech:"低–中", push:true, role:"坦克／法師",
+    weak:["真傷同百分比","風箏","被動疊層前"],
+    tips:"唔畀免費疊；真傷裝。" },
+  { id:"gnar", zh:"吶兒", en:"Gnar", lowMech:false, mech:"高", push:true, role:"鬥士／坦克",
+    weak:["變形怒氣管理失誤","近身突進","小吶兒被突進"],
+    tips:"睇怒氣；大吶兒小心擊飛。" },
+  { id:"urgot", zh:"爾加特", en:"Urgot", lowMech:false, mech:"中", push:true, role:"鬥士／坦克",
+    weak:["側走位避腿炮","閃躲處決距離","風箏"],
+    tips:"側移；唔喺低血硬換。" },
+  { id:"kennen", zh:"凱能", en:"Kennen", lowMech:false, mech:"中", push:false, role:"法師／射手",
+    weak:["閃進爆發反打","魔抗","大招交完"],
+    tips:"魔抗；大招後再進。" },
+  { id:"ornn", zh:"鄂爾", en:"Ornn", lowMech:true, mech:"中", push:false, role:"坦克",
+    weak:["前期線權","被推塔換地圖","真傷"],
+    tips:"前期壓；團戰躲二段。" },
+  { id:"yone", zh:"永恩", en:"Yone", lowMech:false, mech:"高", push:true, role:"鬥士／刺客",
+    weak:["E 回來有懲罰窗","硬控","短換"],
+    tips:"E 期間風箏；落地再控。" },
+  { id:"sion", zh:"賽恩", en:"Sion", lowMech:true, mech:"低–中", push:true, role:"坦克",
+    weak:["被風箏充能 Q","早期可殺","後期單帶有時慢"],
+    tips:"打斷 Q；唔站直線。" },
+  { id:"wukong", zh:"悟空", en:"Wukong", lowMech:false, mech:"中", push:true, role:"鬥士／坦克",
+    weak:["分身識破後","冷卻窗","被掃視野"],
+    tips:"唔追分身；等 W 交。" },
+  { id:"ambessa", zh:"安比薩", en:"Ambessa", lowMech:false, mech:"高", push:true, role:"鬥士",
+    weak:["能量／技能空窗","被風箏","硬控"],
+    tips:"等突進交完再打。（較新英雄，質性為主）" },
+  { id:"rumble", zh:"藍寶", en:"Rumble", lowMech:false, mech:"中–高", push:true, role:"法師／鬥士",
+    weak:["過熱管理","近身爆發","魔抗"],
+    tips:"魔抗；逼過熱。" },
+  { id:"poppy", zh:"波比", en:"Poppy", lowMech:true, mech:"低–中", push:false, role:"坦克",
+    weak:["W 反突進交完","被遠程消耗","大招牆角"],
+    tips:"誘 W；遠程磨。" },
+  { id:"jayce", zh:"杰西", en:"Jayce", aka:["傑斯"], lowMech:false, mech:"高", push:true, role:"鬥士／射手",
+    weak:["加農形態近身較脆，被跳進要換鎚","鎚形態擊退（風馳電掣）交完有空窗","甲坦同近身爆發（Renekton／Sett／Malphite／蓋倫統計上難受）","操作需求高，形態切換失誤代價大"],
+    tips:"官方難度 High。SeeMeta（2026-12-03／04，中國 Diamond+）：Baron C 檔、勝率 49.3%、選率 3.5%；Mid C 48.1%。唔屬低操作池。" },
+  { id:"zed", zh:"劫", en:"Zed", lowMech:false, mech:"高", push:false, role:"刺客",
+    laneNote:"多數打中路；Baron 對線樣本好薄，下面數字好多來自 Mid／Jungle。",
+    weak:["能量同影子交完有空窗","甲同硬控等影分身用完再打","唔好追影子；等本體落地"],
+    tips:"WrTrueMeta 將劫主要標 Mid。上路遇到都收錄，但對線勝率多數唔係 Baron 樣本。" },
+  { id:"kalista", zh:"克黎思妲", en:"Kalista", lowMech:false, mech:"高", push:false, role:"射手",
+    weak:["硬控／接近技能一旦打中好脆","跳躍交完有空窗","前期被爆發同 gank"],
+    tips:"上路偶爾出現（SeeMeta Baron 選率約 2.1%、禁率偏高）。對蓋倫統計上好難受。" },
+  { id:"yasuo", zh:"犽宿", en:"Yasuo", lowMech:false, mech:"高", push:true, role:"鬥士／刺客",
+    weak:["風牆擋唔到蓋倫技能","沉默斷衝刺連段","護盾被打破後再打"],
+    tips:"操作高；蓋倫數據上舒服。" },
+  { id:"tryndamere", zh:"泰達米爾", en:"Tryndamere", lowMech:false, mech:"中", push:true, role:"鬥士",
+    weak:["六級前較弱","大招無敵結束後懲罰窗","重傷剋回血、被風箏"],
+    tips:"單帶強。大招期間唔好硬 1v1 賭斬殺。" },
+  { id:"olaf", zh:"歐拉夫", en:"Olaf", lowMech:true, mech:"低–中", push:true, role:"鬥士",
+    weak:["斧頭丟出撿唔到就冷卻長","遠程消耗同風箏","重傷剋續戰"],
+    tips:"大招解控好強，唔好靠硬控硬換。相對好上手，可推線。" },
+  { id:"sylas", zh:"賽勒斯", en:"Sylas", lowMech:false, mech:"高", push:true, role:"法師／刺客",
+    laneNote:"Baron 都有人用（禁率好高），但詳細對線榜有時缺頁。",
+    weak:["能量空窗","被甲坦／短爆發壓前期","W 治療可用重傷"],
+    tips:"SeeMeta 列賽勒斯上路難打包括卡桑帝、賽特、蓋倫。WrTrueMeta 對線頁曾 404，樣本當偏薄。" },
+  { id:"smolder", zh:"史矛德", en:"Smolder", lowMech:false, mech:"中", push:false, role:"射手／法師",
+    weak:["前期疊層前好弱","被跳進同 gank","7.3g 官方削咗冷卻，發育更慢"],
+    tips:"上路選率不高。蓋倫 WrTrueMeta 約 52.3%（略優），前期要敢壓。" }
+];
+
+/* countersInto[enemyId] = list of { id, ease:"輕鬆"|"尚可", why, src }
+   Baron-lane focused. Win% = enemy's WR in matchup from WrTrueMeta (lower = better counter).
+   Garen entries use Garen's own WR from WrTrueMeta Garen page. */
+const COUNTERS_INTO = {
+  garen: [
+    { id:"shen", ease:"輕鬆", why:"WrTrueMeta：蓋倫勝率 44.1%（對線樣本中最低之一）", wr:"44.1%", src:"WrTrueMeta" },
+    { id:"camille", ease:"輕鬆", why:"真傷＋牆鉤脫離；指南同勝率都唱衰蓋倫（44.5%）", wr:"44.5%", src:"WrTrueMeta+guides" },
+    { id:"gnar", ease:"輕鬆", why:"蓋倫勝率 46.1%；遠近切換風箏", wr:"46.1%", src:"WrTrueMeta" },
+    { id:"vayne", ease:"輕鬆", why:"翻滾＋譴責斷接近；銀箭破甲血（47.5%）", wr:"47.5%", src:"WrTrueMeta+guides" },
+    { id:"volibear", ease:"尚可", why:"蓋倫 47.6%", wr:"47.6%", src:"WrTrueMeta" },
+    { id:"sett", ease:"尚可", why:"蓋倫 47.9%", wr:"47.9%", src:"WrTrueMeta" },
+    { id:"darius", ease:"尚可", why:"指南共識：流血關被動＋勾回；WrTrueMeta 蓋倫頁未入 Top 對線榜（樣本／接近 50%）", wr:"—", src:"guides" }
+  ],
+  darius: [
+    { id:"sion", ease:"輕鬆", why:"達瑞斯勝率 43.5%", wr:"43.5%", src:"WrTrueMeta" },
+    { id:"kennen", ease:"輕鬆", why:"達瑞斯 44.9%；遠程戳", wr:"44.9%", src:"WrTrueMeta" },
+    { id:"fiora", ease:"輕鬆", why:"達瑞斯 45.1%", wr:"45.1%", src:"WrTrueMeta" },
+    { id:"gnar", ease:"輕鬆", why:"達瑞斯 45.3%", wr:"45.3%", src:"WrTrueMeta" },
+    { id:"camille", ease:"輕鬆", why:"達瑞斯 46.2%", wr:"46.2%", src:"WrTrueMeta" },
+    { id:"malphite", ease:"輕鬆", why:"達瑞斯 46.2%；疊甲", wr:"46.2%", src:"WrTrueMeta" },
+    { id:"jax", ease:"尚可", why:"達瑞斯 47.6%", wr:"47.6%", src:"WrTrueMeta" },
+    { id:"garen", ease:"警告", why:"指南：達瑞斯剋蓋倫（流血關被動）。統計頁未列明顯劣勢——當難打處理", wr:"—", src:"guides" }
+  ],
+  mordekaiser: [
+    { id:"riven", ease:"輕鬆", why:"魔凱勝率 41.9%", wr:"41.9%", src:"WrTrueMeta" },
+    { id:"ambessa", ease:"輕鬆", why:"魔凱 42.5%", wr:"42.5%", src:"WrTrueMeta" },
+    { id:"yone", ease:"輕鬆", why:"魔凱 44.1%", wr:"44.1%", src:"WrTrueMeta" },
+    { id:"irelia", ease:"尚可", why:"魔凱 45.8%（高操作）", wr:"45.8%", src:"WrTrueMeta" },
+    { id:"urgot", ease:"尚可", why:"魔凱 46.4%", wr:"46.4%", src:"WrTrueMeta" },
+    { id:"chogath", ease:"尚可", why:"魔凱 47.6%", wr:"47.6%", src:"WrTrueMeta" },
+    { id:"camille", ease:"尚可", why:"魔凱 47.6%", wr:"47.6%", src:"WrTrueMeta" },
+    { id:"darius", ease:"尚可", why:"魔凱 47.7%", wr:"47.7%", src:"WrTrueMeta" },
+    { id:"garen", ease:"警告", why:"魔凱對蓋倫勝率約 52%（即蓋倫約 48%）——偏難，出魔抗", wr:"~48%", src:"WrTrueMeta" }
+  ],
+  sett: [
+    { id:"ksante", ease:"輕鬆", why:"賽特勝率 40.6%", wr:"40.6%", src:"WrTrueMeta" },
+    { id:"gwen", ease:"輕鬆", why:"賽特 43.3%", wr:"43.3%", src:"WrTrueMeta" },
+    { id:"chogath", ease:"輕鬆", why:"賽特 43.5%", wr:"43.5%", src:"WrTrueMeta" },
+    { id:"shen", ease:"輕鬆", why:"賽特 43.6%", wr:"43.6%", src:"WrTrueMeta" },
+    { id:"mundo", ease:"輕鬆", why:"賽特 44.7%", wr:"44.7%", src:"WrTrueMeta" },
+    { id:"darius", ease:"尚可", why:"賽特 46.8%", wr:"46.8%", src:"WrTrueMeta" },
+    { id:"fiora", ease:"尚可", why:"賽特 47.8%（高操作）", wr:"47.8%", src:"WrTrueMeta" },
+    { id:"garen", ease:"警告", why:"賽特對蓋倫約 52.1%——蓋倫偏劣勢，躲 W 真傷心", wr:"~48%", src:"WrTrueMeta" }
+  ],
+  malphite: [
+    { id:"renekton", ease:"輕鬆", why:"墨菲特勝率 47.5%（Baron）", wr:"47.5%", src:"WrTrueMeta" },
+    { id:"ksante", ease:"尚可", why:"墨菲特 47.5%", wr:"47.5%", src:"WrTrueMeta" },
+    { id:"riven", ease:"尚可", why:"墨菲特 48.4%", wr:"48.4%", src:"WrTrueMeta" },
+    { id:"mordekaiser", ease:"尚可", why:"墨菲特 49.0%", wr:"49.0%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"SeeMeta：蓋倫對墨菲特好過期望；指南亦列蓋倫可打坦克沉默流", wr:"優於期望", src:"SeeMeta+guides" }
+  ],
+  ksante: [
+    { id:"teemo", ease:"輕鬆", why:"卡桑帝勝率 42.9%", wr:"42.9%", src:"WrTrueMeta" },
+    { id:"riven", ease:"輕鬆", why:"卡桑帝 45.5%（高操作）", wr:"45.5%", src:"WrTrueMeta" },
+    { id:"shen", ease:"尚可", why:"卡桑帝 47.3%", wr:"47.3%", src:"WrTrueMeta" },
+    { id:"ornn", ease:"尚可", why:"卡桑帝 48.7%", wr:"48.7%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"卡桑帝對蓋倫 48.9% → 蓋倫約 51%＋；沉默斷連招（指南亦看好）", wr:"~51%", src:"WrTrueMeta+guides" }
+  ],
+  jax: [
+    { id:"gnar", ease:"輕鬆", why:"賈克斯勝率 36.5%", wr:"36.5%", src:"WrTrueMeta" },
+    { id:"ambessa", ease:"輕鬆", why:"賈克斯 39.9%", wr:"39.9%", src:"WrTrueMeta" },
+    { id:"rumble", ease:"輕鬆", why:"賈克斯 42.5%", wr:"42.5%", src:"WrTrueMeta" },
+    { id:"teemo", ease:"輕鬆", why:"賈克斯 43.1%", wr:"43.1%", src:"WrTrueMeta" },
+    { id:"ksante", ease:"尚可", why:"賈克斯 44.2%", wr:"44.2%", src:"WrTrueMeta" },
+    { id:"camille", ease:"尚可", why:"賈克斯 46.4%", wr:"46.4%", src:"WrTrueMeta" },
+    { id:"malphite", ease:"尚可", why:"賈克斯 47.1%", wr:"47.1%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"蓋倫對賈克斯約 51%；沉默趕喺 Counter Strike 之前（指南）", wr:"~51%", src:"WrTrueMeta+guides" }
+  ],
+  nasus: [
+    { id:"teemo", ease:"輕鬆", why:"納瑟斯勝率 40.8%", wr:"40.8%", src:"WrTrueMeta" },
+    { id:"jax", ease:"輕鬆", why:"納瑟斯 41.0%", wr:"41.0%", src:"WrTrueMeta" },
+    { id:"malphite", ease:"輕鬆", why:"納瑟斯 42.4%", wr:"42.4%", src:"WrTrueMeta" },
+    { id:"mundo", ease:"輕鬆", why:"納瑟斯 43.0%", wr:"43.0%", src:"WrTrueMeta" },
+    { id:"gwen", ease:"輕鬆", why:"納瑟斯 43.1%", wr:"43.1%", src:"WrTrueMeta" },
+    { id:"mordekaiser", ease:"輕鬆", why:"納瑟斯 38.9%", wr:"38.9%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"納瑟斯對蓋倫 46.2% → 蓋倫約 53.8%；前期好壓", wr:"~53.8%", src:"WrTrueMeta" }
+  ],
+  fiora: [
+    { id:"garen", ease:"警告", why:"指南：Riposte 擋沉默＋破綻真傷。WrTrueMeta 蓋倫反而 51.6%——數據同指南有分歧，當操作要求高／危險", wr:"51.6%*", src:"分歧" },
+    { id:"malphite", ease:"尚可", why:"疊甲＋大招；菲歐拉對墨菲特 52.3%（墨菲特方優勢）", note:"見 Malphite 頁", src:"WrTrueMeta" }
+  ],
+  camille: [
+    { id:"garen", ease:"警告", why:"蓋倫勝率 44.5%——難打；真傷＋牆脫離", wr:"44.5%", src:"WrTrueMeta+guides" }
+  ],
+  vayne: [
+    { id:"garen", ease:"警告", why:"蓋倫 47.5%；翻滾譴責風箏。靠兵線近塔，唔開闊追", wr:"47.5%", src:"WrTrueMeta+guides" }
+  ],
+  shen: [
+    { id:"garen", ease:"警告", why:"蓋倫 44.1%——統計上最難受對線之一", wr:"44.1%", src:"WrTrueMeta" }
+  ],
+  teemo: [
+    { id:"garen", ease:"尚可", why:"蓋倫約 51%；要掃菇同閃進窗，唔好被磨死", wr:"~51%", src:"WrTrueMeta" }
+  ],
+  aatrox: [
+    { id:"malphite", ease:"輕鬆", why:"厄薩斯勝率 45.9%", wr:"45.9%", src:"WrTrueMeta" },
+    { id:"gnar", ease:"尚可", why:"厄薩斯 47.4%", wr:"47.4%", src:"WrTrueMeta" },
+    { id:"ornn", ease:"尚可", why:"厄薩斯 47.3%", wr:"47.3%", src:"WrTrueMeta" },
+    { id:"garen", ease:"均勢偏慎", why:"樣本未喺蓋倫頁突出；打法：躲甜區＋重傷。建議短換", wr:"—", src:"質性" }
+  ],
+  kayle: [
+    { id:"garen", ease:"警告／分歧", why:"指南：遠程發育剋蓋倫。WrTrueMeta 蓋倫 53.5% 反而好——可能係因為有人早期殺穿。實戰：前中期要敢壓，後期唔單挑", wr:"53.5%*", src:"分歧" }
+  ],
+  riven: [
+    { id:"garen", ease:"好消息", why:"蓋倫 56.1%；沉默斷連段", wr:"56.1%", src:"WrTrueMeta" }
+  ],
+  irelia: [
+    { id:"garen", ease:"好消息", why:"蓋倫 55.9%；沉默斷重置", wr:"55.9%", src:"WrTrueMeta+guides" }
+  ],
+  gwen: [
+    { id:"garen", ease:"好消息", why:"蓋倫 53.8%", wr:"53.8%", src:"WrTrueMeta" }
+  ],
+  yone: [
+    { id:"garen", ease:"好消息", why:"蓋倫 53.6%", wr:"53.6%", src:"WrTrueMeta" }
+  ],
+  sion: [
+    { id:"garen", ease:"好消息", why:"蓋倫 55.6%", wr:"55.6%", src:"WrTrueMeta" }
+  ],
+  mundo: [
+    { id:"garen", ease:"尚可", why:"蓋倫 51.8%；記得出重傷", wr:"51.8%", src:"WrTrueMeta" }
+  ],
+  volibear: [
+    { id:"garen", ease:"警告", why:"蓋倫 47.6%——偏難", wr:"47.6%", src:"WrTrueMeta" }
+  ],
+  gnar: [
+    { id:"garen", ease:"警告", why:"蓋倫 46.1%——偏難；被風箏", wr:"46.1%", src:"WrTrueMeta" }
+  ],
+  urgot: [
+    { id:"garen", ease:"警告", why:"蓋倫 49.0%——略劣勢", wr:"49.0%", src:"WrTrueMeta" }
+  ],
+  kennen: [
+    { id:"garen", ease:"警告", why:"蓋倫 48.0%——遠程電；魔抗＋等大", wr:"48.0%", src:"WrTrueMeta" }
+  ],
+  wukong: [
+    { id:"garen", ease:"尚可", why:"蓋倫 51.8%", wr:"51.8%", src:"WrTrueMeta" }
+  ],
+  renekton: [
+    { id:"garen", ease:"均勢", why:"SeeMeta 曾列蓋倫對雷尼克頓好過期望；仍要睇怒氣短換", wr:"—", src:"SeeMeta" }
+  ],
+  chogath: [
+    { id:"garen", ease:"均勢", why:"雙方都偏坦；蓋倫靠沉默短換同推線", wr:"—", src:"質性" }
+  ],
+  ornn: [
+    { id:"garen", ease:"均勢偏可", why:"坦克線；蓋倫可推換地圖", wr:"—", src:"質性" }
+  ],
+  rumble: [
+    { id:"garen", ease:"警告", why:"SeeMeta 列為難打之一；遠程熱力消耗", wr:"—", src:"SeeMeta" }
+  ],
+  ambessa: [
+    { id:"garen", ease:"資料薄", why:"較新英雄，對線樣本少；保守當中上操作對線", wr:"—", src:"—" }
+  ],
+  poppy: [
+    { id:"garen", ease:"好消息", why:"TheNexus：蓋倫被列為波比困難對線（即蓋倫方舒服）", wr:"—", src:"TheNexus" }
+  ],
+  jayce: [
+    { id:"renekton", ease:"輕鬆", why:"SeeMeta（Dec 3／4）：杰西對雷尼克頓 44.2%（低於期望 49.7%）——當日最難受之一", wr:"44.2%", src:"SeeMeta" },
+    { id:"sett", ease:"輕鬆", why:"SeeMeta：杰西對賽特 45.0%（期望 48.0%）", wr:"45.0%", src:"SeeMeta" },
+    { id:"malphite", ease:"輕鬆", why:"SeeMeta 45.4%；WrTrueMeta 杰西 45.5%（Baron）", wr:"45.4–45.5%", src:"SeeMeta+WrTrueMeta" },
+    { id:"sion", ease:"輕鬆", why:"WrTrueMeta：杰西勝率 41.6%（Baron）", wr:"41.6%", src:"WrTrueMeta" },
+    { id:"darius", ease:"尚可／分歧", why:"WrTrueMeta 杰西 42.7%（Baron，看好達瑞斯）；SeeMeta 反而列達瑞斯為杰西易打（50.3%）——來源唔一致", wr:"分歧", src:"分歧" },
+    { id:"irelia", ease:"輕鬆", why:"WrTrueMeta：杰西 41.5%（Baron；操作高）", wr:"41.5%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"SeeMeta 當日：杰西對蓋倫 44.7%（期望 47.6%），即蓋倫方佔優。蓋倫頁亦列杰西為易打（蓋倫 55.3%、期望 52.4%）。舊 snapshot 數字會郁，以 2026-12-03／04 呢組為準", wr:"蓋倫 ~55%／杰西 44.7%", src:"SeeMeta Dec 3/4" }
+  ],
+  zed: [
+    { id:"teemo", ease:"輕鬆", why:"WrTrueMeta：劫勝率 34.7%——注意係 Mid 樣本，唔係 Baron", wr:"34.7%", src:"WrTrueMeta Mid" },
+    { id:"kennen", ease:"輕鬆", why:"WrTrueMeta：劫 38.3%（Mid 樣本）", wr:"38.3%", src:"WrTrueMeta Mid" },
+    { id:"jayce", ease:"尚可", why:"WrTrueMeta：劫 44.4%（Mid 樣本；操作高）", wr:"44.4%", src:"WrTrueMeta Mid" },
+    { id:"darius", ease:"尚可", why:"WrTrueMeta：劫 48.8%（Jungle 樣本，唔係 Baron）", wr:"48.8%", src:"WrTrueMeta Jungle" },
+    { id:"garen", ease:"資料薄", why:"WrTrueMeta 蓋倫 Baron 對線榜（≥1%）冇列出劫。唔好當有官方上路勝率。質性：等影子交完先沉默，唔追分身，出甲", wr:"—", src:"無 Baron 對線%" }
+  ],
+  kalista: [
+    { id:"malphite", ease:"輕鬆", why:"WrTrueMeta：克黎思妲勝率 32.3%（Baron）", wr:"32.3%", src:"WrTrueMeta" },
+    { id:"sett", ease:"輕鬆", why:"克黎思妲 37.8%（Baron）", wr:"37.8%", src:"WrTrueMeta" },
+    { id:"nasus", ease:"輕鬆", why:"克黎思妲 35.3%（Baron）", wr:"35.3%", src:"WrTrueMeta" },
+    { id:"aatrox", ease:"輕鬆", why:"克黎思妲 36.4%（Baron）", wr:"36.4%", src:"WrTrueMeta" },
+    { id:"renekton", ease:"輕鬆", why:"克黎思妲 39.1%（Baron）", wr:"39.1%", src:"WrTrueMeta" },
+    { id:"jax", ease:"輕鬆", why:"克黎思妲 40.7%（Baron）", wr:"40.7%", src:"WrTrueMeta" },
+    { id:"garen", ease:"警告", why:"克黎思妲對蓋倫 55.7%（WrTrueMeta）→ 蓋倫約 44%；SeeMeta 亦列為蓋倫最難受之一（43.4%、期望 49.9%）", wr:"~44%", src:"WrTrueMeta+SeeMeta" }
+  ],
+  yasuo: [
+    { id:"mundo", ease:"輕鬆", why:"WrTrueMeta：犽宿勝率 30.9%（Baron）", wr:"30.9%", src:"WrTrueMeta" },
+    { id:"jax", ease:"輕鬆", why:"犽宿 34.4%（Baron；操作中）", wr:"34.4%", src:"WrTrueMeta" },
+    { id:"chogath", ease:"輕鬆", why:"犽宿 38.8%（Baron）", wr:"38.8%", src:"WrTrueMeta" },
+    { id:"sett", ease:"輕鬆", why:"犽宿 43.6%（Baron）", wr:"43.6%", src:"WrTrueMeta" },
+    { id:"mordekaiser", ease:"輕鬆", why:"犽宿 42.3%（Baron）", wr:"42.3%", src:"WrTrueMeta" },
+    { id:"jayce", ease:"輕鬆", why:"犽宿 30.8%（Baron）——統計極好但杰西操作高，可跳過", wr:"30.8%", src:"WrTrueMeta" },
+    { id:"garen", ease:"好消息", why:"犽宿對蓋倫 45.9% → 蓋倫約 54.1%；風牆擋唔到蓋倫", wr:"~54.1%", src:"WrTrueMeta+guides" }
+  ],
+  tryndamere: [
+    { id:"malphite", ease:"輕鬆", why:"WrTrueMeta：泰達米爾勝率 43.3%（Baron）", wr:"43.3%", src:"WrTrueMeta" },
+    { id:"mundo", ease:"輕鬆", why:"泰達米爾 42.9%（Baron）", wr:"42.9%", src:"WrTrueMeta" },
+    { id:"volibear", ease:"輕鬆", why:"泰達米爾 36.7%（Baron）", wr:"36.7%", src:"WrTrueMeta" },
+    { id:"darius", ease:"輕鬆", why:"泰達米爾 44.7%（Baron）", wr:"44.7%", src:"WrTrueMeta" },
+    { id:"mordekaiser", ease:"尚可", why:"泰達米爾 45.7%（Baron）", wr:"45.7%", src:"WrTrueMeta" },
+    { id:"garen", ease:"均勢偏慎", why:"WrTrueMeta：泰達米爾對蓋倫 47.5% → 蓋倫約 52.5%。SeeMeta 列蓋倫「差過期望」（53.3%、期望 55.5%）——仍過 50% 但唔好喺大招期間單挑", wr:"~52.5%*", src:"分歧／期望" }
+  ],
+  olaf: [
+    { id:"sett", ease:"輕鬆", why:"WrTrueMeta：歐拉夫勝率 39.7%（Baron）", wr:"39.7%", src:"WrTrueMeta" },
+    { id:"ornn", ease:"輕鬆", why:"歐拉夫 40.0%（Baron）", wr:"40.0%", src:"WrTrueMeta" },
+    { id:"teemo", ease:"輕鬆", why:"歐拉夫 45.5%（Baron）", wr:"45.5%", src:"WrTrueMeta" },
+    { id:"darius", ease:"輕鬆", why:"歐拉夫 44.2%（Baron）", wr:"44.2%", src:"WrTrueMeta" },
+    { id:"mordekaiser", ease:"尚可", why:"歐拉夫 47.2%（Baron）", wr:"47.2%", src:"WrTrueMeta" },
+    { id:"garen", ease:"警告", why:"歐拉夫對蓋倫 54.0% → 蓋倫約 46%。大招解控，短換小心", wr:"~46%", src:"WrTrueMeta" }
+  ],
+  sylas: [
+    { id:"ksante", ease:"輕鬆", why:"SeeMeta：賽勒斯對卡桑帝 40.3%（列最難受）。操作偏高", wr:"40.3%", src:"SeeMeta" },
+    { id:"sett", ease:"輕鬆", why:"SeeMeta：賽勒斯對賽特 42.8%", wr:"42.8%", src:"SeeMeta" },
+    { id:"garen", ease:"好消息", why:"SeeMeta：賽勒斯對蓋倫 44.1%——蓋倫方佔優。WrTrueMeta 賽勒斯對線頁曾取唔到，當 SeeMeta 單源", wr:"賽勒斯 44.1%", src:"SeeMeta（單源）" }
+  ],
+  smolder: [
+    { id:"garen", ease:"尚可", why:"WrTrueMeta：蓋倫約 52.3%（略優）。前期要壓，唔畀免費疊層", wr:"~52.3%", src:"WrTrueMeta" }
+  ],
+};
+
+/* Suggested picks for "今日點揀" when enemy locked — low-mech pool first */
+const SUGGEST = {
+  garen: [
+    { id:"shen", why:"統計上剋蓋倫最穩之一；可大招支援", mechWarn:false },
+    { id:"malphite", why:"低操作疊甲；團戰大招價值", mechWarn:false },
+    { id:"camille", why:"勝率同指南都強，但操作偏高", mechWarn:true }
+  ],
+  darius: [
+    { id:"malphite", why:"疊甲；達瑞斯勝率偏低", mechWarn:false },
+    { id:"sion", why:"統計好；坦度換線", mechWarn:false },
+    { id:"kennen", why:"風箏流血疊層，操作中等", mechWarn:false },
+    { id:"fiora", why:"統計好但操作高——可跳過", mechWarn:true }
+  ],
+  mordekaiser: [
+    { id:"chogath", why:"統計尚可；相對好上手", mechWarn:false },
+    { id:"urgot", why:"統計好；操作中", mechWarn:false },
+    { id:"riven", why:"勝率最好但操作高", mechWarn:true }
+  ],
+  sett: [
+    { id:"mundo", why:"低操作；統計好", mechWarn:false },
+    { id:"shen", why:"統計好；大招地圖", mechWarn:false },
+    { id:"chogath", why:"統計好", mechWarn:false },
+    { id:"ksante", why:"勝率很好但操作高", mechWarn:true }
+  ],
+  malphite: [
+    { id:"mordekaiser", why:"魔傷打甲坦", mechWarn:false },
+    { id:"renekton", why:"線權", mechWarn:false },
+    { id:"garen", why:"你主力；沉默＋推塔都得", mechWarn:false }
+  ],
+  ksante: [
+    { id:"teemo", why:"統計最佳反制之一；低操作遠程", mechWarn:false },
+    { id:"garen", why:"蓋倫勝率約 51%＋沉默斷招", mechWarn:false },
+    { id:"shen", why:"統計尚可", mechWarn:false }
+  ],
+  jax: [
+    { id:"teemo", why:"統計好；風箏", mechWarn:false },
+    { id:"malphite", why:"甲＋大", mechWarn:false },
+    { id:"garen", why:"沉默趕喺 E 前；約 51%", mechWarn:false }
+  ],
+  nasus: [
+    { id:"garen", why:"主力首選；前期好壓、可推塔", mechWarn:false },
+    { id:"teemo", why:"極強壓線", mechWarn:false },
+    { id:"mordekaiser", why:"統計極好", mechWarn:false },
+    { id:"malphite", why:"低操作", mechWarn:false }
+  ],
+  vayne: [
+    { id:"malphite", why:"大招開團；唔需要贏線殺", mechWarn:false },
+    { id:"sett", why:"短爆發；操作尚可", mechWarn:false },
+    { id:"garen", why:"可以用但難——近塔清線，唔追", mechWarn:false }
+  ],
+  camille: [
+    { id:"malphite", why:"低操作團戰", mechWarn:false },
+    { id:"garen", why:"難線：保經濟推線為主", mechWarn:false }
+  ],
+  fiora: [
+    { id:"malphite", why:"甲坦較穩陣", mechWarn:false },
+    { id:"garen", why:"指南難、數據分歧——短換誘 Riposte", mechWarn:false }
+  ],
+  shen: [
+    { id:"teemo", why:"遠程磨", mechWarn:false },
+    { id:"garen", why:"統計難：佢大就推塔換", mechWarn:false }
+  ],
+  riven: [
+    { id:"garen", why:"蓋倫 56%——好消息", mechWarn:false },
+    { id:"malphite", why:"穩", mechWarn:false }
+  ],
+  irelia: [
+    { id:"garen", why:"蓋倫 55.9%——好消息", mechWarn:false },
+    { id:"malphite", why:"控線＋大", mechWarn:false }
+  ],
+  kayle: [
+    { id:"garen", why:"早期必須壓；數據同指南有分歧", mechWarn:false },
+    { id:"darius", why:"早期殺穿", mechWarn:false }
+  ],
+  teemo: [
+    { id:"garen", why:"可打；掃菇＋短換", mechWarn:false },
+    { id:"sett", why:"爆發接近", mechWarn:false }
+  ],
+  aatrox: [
+    { id:"malphite", why:"統計好", mechWarn:false },
+    { id:"ornn", why:"坦度", mechWarn:false },
+    { id:"garen", why:"躲 Q 短換＋重傷", mechWarn:false }
+  ],
+  jayce: [
+    { id:"garen", why:"SeeMeta Dec 3／04：杰西對蓋倫 44.7%，蓋倫頁 55.3%——你可以當舒服答案。記住誘擊退，唔好直線追加農戳", mechWarn:false },
+    { id:"malphite", why:"兩邊來源都顯示杰西打墨菲特偏難；低操作團戰", mechWarn:false },
+    { id:"sett", why:"SeeMeta 列賽特為杰西難受對線", mechWarn:false },
+    { id:"sion", why:"WrTrueMeta 杰西 41.6%（Baron）", mechWarn:false }
+  ],
+  zed: [
+    { id:"teemo", why:"WrTrueMeta 劫 34.7%，但係 Mid 樣本", mechWarn:false },
+    { id:"kennen", why:"劫 38.3%（Mid 樣本）；遠程電", mechWarn:false },
+    { id:"malphite", why:"低操作疊甲；上路 pair 勝率樣本薄，當穩陣團戰選", mechWarn:false },
+    { id:"garen", why:"冇 ≥1% Baron 對線勝率——可以用但唔好當輕鬆 1v1；等影子交完、清線推塔", mechWarn:false }
+  ],
+  kalista: [
+    { id:"malphite", why:"克黎思妲 32.3%；低操作開團", mechWarn:false },
+    { id:"sett", why:"37.8%；短爆發", mechWarn:false },
+    { id:"nasus", why:"統計好，但要捱過前期", mechWarn:false },
+    { id:"garen", why:"難線：蓋倫約 44%。近塔清線，唔追跳", mechWarn:false }
+  ],
+  yasuo: [
+    { id:"garen", why:"蓋倫約 54.1%——好消息；沉默斷連段", mechWarn:false },
+    { id:"mundo", why:"犽宿 30.9%；相對好上手", mechWarn:false },
+    { id:"sett", why:"43.6%", mechWarn:false },
+    { id:"mordekaiser", why:"42.3%", mechWarn:false }
+  ],
+  tryndamere: [
+    { id:"malphite", why:"43.3%；大招開團，唔需要單殺大招", mechWarn:false },
+    { id:"mundo", why:"42.9%；低操作", mechWarn:false },
+    { id:"volibear", why:"36.7%", mechWarn:false },
+    { id:"garen", why:"蓋倫約 52.5%，但大招期間唔單挑", mechWarn:false }
+  ],
+  olaf: [
+    { id:"sett", why:"歐拉夫 39.7%", mechWarn:false },
+    { id:"ornn", why:"40.0%；坦度", mechWarn:false },
+    { id:"teemo", why:"45.5%；風箏", mechWarn:false },
+    { id:"garen", why:"蓋倫約 46%——偏難；保經濟推線", mechWarn:false }
+  ],
+  sylas: [
+    { id:"garen", why:"SeeMeta：賽勒斯對蓋倫 44.1%——蓋倫可當答案（單源）", mechWarn:false },
+    { id:"sett", why:"SeeMeta 42.8%", mechWarn:false },
+    { id:"malphite", why:"低操作團戰；呢條 pair 未單獨核到勝率", mechWarn:false }
+  ],
+  smolder: [
+    { id:"garen", why:"蓋倫約 52.3%；前期壓、唔畀疊", mechWarn:false },
+    { id:"malphite", why:"低操作開團（質性；pair 樣本薄）", mechWarn:false }
+  ],
+};
+
+/* Garen matchup sheet */
+const GAREN_MU = [
+  { id:"shen", diff:"hard", wr:"44.1%", reason:"統計最難受之一。", trade:"少 1v1；清線等佢大招支援就推塔換地圖。", wave:"保持線權／慢推，慎一大就撞塔。", behind:"保經驗，完全唔打單。", disagree:false },
+  { id:"camille", diff:"hard", wr:"44.5%", reason:"真傷＋牆鉤脫離，指南同數據一致難。", trade:"只短換；牆邊唔開大。", wave:"近己塔，等鉤交完。", behind:"出甲，靠清線跟節拍。", disagree:false },
+  { id:"gnar", diff:"hard", wr:"46.1%", reason:"風箏。", trade:"小吶兒被風箏就唔追；大吶兒先睇擊飛。", wave:"用 Q 接近短換即走。", behind:"魔抗／甲視情況，推線為主。", disagree:false },
+  { id:"vayne", diff:"hard", wr:"47.5%", reason:"位移＋銀箭破坦。", trade:"開闊地唔追；譴責／翻滾交完先接近。", wave:"線留喺己塔附近。", behind:"完全放棄單殺，跟打野。", disagree:false },
+  { id:"volibear", diff:"hard", wr:"47.6%", reason:"數據偏劣。", trade:"唔塔下換佢大。", wave:"短換後被動回。", behind:"保線。", disagree:false },
+  { id:"sett", diff:"hard", wr:"47.9%", reason:"略劣；W 真傷心。", trade:"側移躲 W 中心；W 交完再打。", wave:"短換。", behind:"出甲，推線。", disagree:false },
+  { id:"mordekaiser", diff:"hard", wr:"~48%", reason:"略劣；大招隔離。", trade:"留閃出圈；出魔抗。", wave:"短換即走。", behind:"Force of Nature 向。", disagree:false },
+  { id:"kennen", diff:"hard", wr:"48.0%", reason:"遠程電。", trade:"魔抗；大招後先入。", wave:"唔硬吃電。", behind:"清線為主。", disagree:false },
+  { id:"urgot", diff:"even", wr:"49.0%", reason:"略劣至均勢。", trade:"側走避腿；低血唔進處決距。", wave:"短換。", behind:"保線。", disagree:false },
+  { id:"darius", diff:"hard", wr:"—", reason:"指南共識難（流血關被動＋勾）。統計頁未入蓋倫 Top 劣勢榜。", trade:"極短換；被勾到交 W／閃。唔疊滿流血。", wave:"被動回血優先於換血。", behind:"完全農場型。", disagree:true },
+  { id:"fiora", diff:"hard", wr:"51.6%*", reason:"指南難（Riposte＋破綻）。數據顯示蓋倫略勝——當高操作風險。", trade:"誘 Riposte；唔直線送破綻。", wave:"短換。", behind:"唔單挑後期。", disagree:true },
+  { id:"kayle", diff:"even", wr:"53.5%*", reason:"指南話後期難；數據早期蓋倫好。", trade:"六級前積極壓；後期唔單挑。", wave:"推線不讓發育。", behind:"叫團早開。", disagree:true },
+  { id:"rumble", diff:"hard", wr:"—", reason:"SeeMeta 列難打（消耗）。", trade:"魔抗；逼過熱。", wave:"唔吃免費火。", behind:"清線。", disagree:false },
+  { id:"teemo", diff:"even", wr:"~51%", reason:"可打但易被磨。", trade:"掃菇；閃進短爆發。", wave:"推線罰菇。", behind:"裝掃眼。", disagree:false },
+  { id:"jax", diff:"good", wr:"~51%", reason:"沉默趕喺 E 前；指南看好。", trade:"Q 沉默 → 轉 → 走；佢 E 起就停手。", wave:"可慢推。", behind:"後期小心單帶。", disagree:false },
+  { id:"ksante", diff:"good", wr:"~51%", reason:"早期弱；沉默斷招。", trade:"前期積極短換。", wave:"推線罰發育。", behind:"後期小心大招。", disagree:false },
+  { id:"nasus", diff:"good", wr:"~53.8%", reason:"前期好壓。", trade:"唔畀免費 Q 疊；可殺就殺。", wave:"一直推逼回歸。", behind:"若已疊高就轉推塔／團。", disagree:false },
+  { id:"mundo", diff:"good", wr:"51.8%", reason:"略優；要重傷。", trade:"短換＋重傷。", wave:"推得過就推。", behind:"重傷優先。", disagree:false },
+  { id:"gwen", diff:"good", wr:"53.8%", reason:"數據好。", trade:"霧外換。", wave:"控線。", behind:"唔追霧。", disagree:false },
+  { id:"yone", diff:"good", wr:"53.6%", reason:"數據好。", trade:"E 期間風箏；落地再沉默。", wave:"短換。", behind:"保線。", disagree:false },
+  { id:"wukong", diff:"good", wr:"51.8%", reason:"略優。", trade:"唔追分身。", wave:"正常短換。", behind:"掃視野。", disagree:false },
+  { id:"sion", diff:"good", wr:"55.6%", reason:"數據很好。", trade:"打斷充能 Q。", wave:"可推。", behind:"後期坦度戰靠團隊。", disagree:false },
+  { id:"irelia", diff:"good", wr:"55.9%", reason:"沉默斷重置；指南＋數據。", trade:"連段中交沉默。", wave:"控兵線減被動。", behind:"唔畀免費疊。", disagree:false },
+  { id:"riven", diff:"good", wr:"56.1%", reason:"蓋倫對線勝率最高檔之一。", trade:"三 Q 交完再打；沉默打斷。", wave:"可積極。", behind:"仍要小心爆發。", disagree:false },
+  { id:"poppy", diff:"good", wr:"—", reason:"TheNexus：蓋倫令波比難受。", trade:"誘 W 反突進。", wave:"遠程磨少；靠短換。", behind:"團戰價值為主。", disagree:false },
+  { id:"malphite", diff:"good", wr:"優於期望", reason:"SeeMeta 易打；沉默坦克流。", trade:"短換；唔怕甲。", wave:"可推換。", behind:"躲大招。", disagree:false },
+  { id:"yasuo", diff:"good", wr:"54.1%", reason:"WrTrueMeta 蓋倫勝；風牆擋唔到你，沉默斷衝刺。", trade:"護盾破咗再短換；連段中交沉默。", wave:"可推。", behind:"仍要小心狂風。", disagree:false },
+  { id:"jayce", diff:"good", wr:"55.3%／杰西 44.7%", reason:"SeeMeta（2026-12-03／04，Diamond+）：蓋倫對杰西 55.3%（期望 52.4%）；杰西頁對蓋倫 44.7%。舊 snapshot 數字會郁，以呢日為準。", trade:"唔好直線追加農戳（會關被動）。誘鎚形態擊退，交完先 Q 沉默貼身轉。來源：wildriftcore 對線說明＋SeeMeta 勝率。", wave:"被戳就近塔清線；逼到鎚形態再推。", behind:"保兵線，唔閃進去賭。", disagree:true },
+  { id:"kalista", diff:"hard", wr:"~44%", reason:"SeeMeta 最難受之一（43.4%、期望 49.9%）；WrTrueMeta 克黎思妲對蓋倫 55.7%。", trade:"跳完先接近；開闊地唔追。", wave:"線留己塔附近。", behind:"完全放棄單殺，跟打野。", disagree:false },
+  { id:"tryndamere", diff:"even", wr:"~52.5%*", reason:"WrTrueMeta 蓋倫略優（對方 47.5%）。SeeMeta 話差過期望（53.3% vs 期望 55.5%）——當均勢偏慎。", trade:"大招期間唔 1v1；重傷；六級前可壓。", wave:"推線逼回歸。", behind:"唔側線同無敵單帶對賭。", disagree:true },
+  { id:"olaf", diff:"hard", wr:"~46%", reason:"WrTrueMeta：歐拉夫對蓋倫 54.0%。", trade:"大招解控，唔靠沉默賭殺；短換即走。", wave:"風箏斧頭。", behind:"保線，出甲／重傷。", disagree:false },
+  { id:"sylas", diff:"good", wr:"賽勒斯 44.1%", reason:"SeeMeta 單源：賽勒斯打蓋倫 44.1%。WrTrueMeta 對線頁未核到。", trade:"短換打斷 W 治療窗；可出重傷。", wave:"前期可壓。", behind:"小心偷大招。", disagree:false },
+  { id:"smolder", diff:"good", wr:"~52.3%", reason:"WrTrueMeta 蓋倫略優；對方 7.3g 被削發育。", trade:"前期積極壓。", wave:"一直推唔畀疊。", behind:"疊高就轉團，唔單追。", disagree:false },
+  { id:"zed", diff:"even", wr:"—", reason:"Baron ≥1% 對線樣本不足，唔標勝率。", trade:"等影分身交完先沉默；唔追影子；出甲。", wave:"清線優先，唔追過河。", behind:"保經濟，等團戰。", disagree:false },
+];
+
+const ITEM_DB = {
+  "Black Cleaver": {
+    "id": "3071",
+    "en": "Black Cleaver",
+    "zh": "黑色切割者",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3071.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Blade of The Ruined King": {
+    "id": "3153",
+    "en": "Blade of The Ruined King",
+    "zh": "殞落王者之劍",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3153.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Cryptbloom": {
+    "id": "3137",
+    "en": "Cryptbloom",
+    "zh": "死墓之花",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3137.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Dead Man's Plate": {
+    "id": "3742",
+    "en": "Dead Man's Plate",
+    "zh": "死者肩甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3742.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Death's Dance": {
+    "id": "6333",
+    "en": "Death's Dance",
+    "zh": "死亡之舞",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6333.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Divine Sunderer": {
+    "id": "6632",
+    "en": "Divine Sunderer",
+    "zh": "聖裂之杖",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6632.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Dusk and Dawn": {
+    "id": "2510",
+    "en": "Dusk and Dawn",
+    "zh": "暮夜與黎明",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/2510.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Eclipse": {
+    "id": "6692",
+    "en": "Eclipse",
+    "zh": "日蝕",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6692.png",
+    "zhSrc": "WR official patch 5.2 日蝕；DD zh_TW 為星蝕"
+  },
+  "Essence Reaver": {
+    "id": "3508",
+    "en": "Essence Reaver",
+    "zh": "奪魄之鐮",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3508.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Executioner's Calling": {
+    "id": "3123",
+    "en": "Executioner's Calling",
+    "zh": "死刑宣告",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3123.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Force of Nature": {
+    "id": "4401",
+    "en": "Force of Nature",
+    "zh": "自然之力",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/4401.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Frozen Heart": {
+    "id": "3110",
+    "en": "Frozen Heart",
+    "zh": "冰霜之心",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3110.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Gargoyle Stoneplate": {
+    "id": "3193",
+    "en": "Gargoyle Stoneplate",
+    "zh": "石像鬼磐核",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3193.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Guinsoo's Rageblade": {
+    "id": "3124",
+    "en": "Guinsoo's Rageblade",
+    "zh": "鬼索的狂暴之刃",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3124.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Heartsteel": {
+    "id": "3084",
+    "en": "Heartsteel",
+    "zh": "雄心之鋼",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3084.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Hextech Rocketbelt": {
+    "id": "3152",
+    "en": "Hextech Rocketbelt",
+    "zh": "海克斯科技火箭腰帶",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3152.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Hullbreaker": {
+    "id": "3181",
+    "en": "Hullbreaker",
+    "zh": "破船戰斧",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3181.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Iceborn Gauntlet": {
+    "id": "6662",
+    "en": "Iceborn Gauntlet",
+    "zh": "寒冰霸拳",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6662.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Infinity Edge": {
+    "id": "3031",
+    "en": "Infinity Edge",
+    "zh": "無盡之刃",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3031.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Kraken Slayer": {
+    "id": "6672",
+    "en": "Kraken Slayer",
+    "zh": "海妖殺手",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6672.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Liandry's Torment": {
+    "id": "6653",
+    "en": "Liandry's Torment",
+    "zh": "黎安卓的折磨",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6653.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Lord Dominik's Regards": {
+    "id": "3036",
+    "en": "Lord Dominik's Regards",
+    "zh": "多明尼克的問候",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3036.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Maw of Malmortius": {
+    "id": "3156",
+    "en": "Maw of Malmortius",
+    "zh": "魔提斯深淵",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3156.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Mercury's Treads": {
+    "id": "3111",
+    "en": "Mercury's Treads",
+    "zh": "水星之靴",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3111.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Morellonomicon": {
+    "id": "3165",
+    "en": "Morellonomicon",
+    "zh": "黑魔禁書",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3165.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Mortal Reminder": {
+    "id": "3033",
+    "en": "Mortal Reminder",
+    "zh": "致死宣告",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3033.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Muramana": {
+    "id": "3042",
+    "en": "Muramana",
+    "zh": "終極魔劍",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3042.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Nashor's Tooth": {
+    "id": "3115",
+    "en": "Nashor's Tooth",
+    "zh": "納什之牙",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3115.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Overlord's Bloodmail": {
+    "id": "2501",
+    "en": "Overlord's Bloodmail",
+    "zh": "狂霸血甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/2501.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Plated Steelcaps": {
+    "id": "3047",
+    "en": "Plated Steelcaps",
+    "zh": "鍍板鋼蓋",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3047.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Rabadon's Deathcap": {
+    "id": "3089",
+    "en": "Rabadon's Deathcap",
+    "zh": "死亡之帽",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3089.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Riftmaker": {
+    "id": "4633",
+    "en": "Riftmaker",
+    "zh": "峽谷製造者",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/4633.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Runaan's Hurricane": {
+    "id": "3085",
+    "en": "Runaan's Hurricane",
+    "zh": "芮蘭颶風箭",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3085.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Seeker's Armguard": {
+    "id": "2420",
+    "en": "Seeker's Armguard",
+    "zh": "探索者護腕",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/2420.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Serpent's Fang": {
+    "id": "6695",
+    "en": "Serpent's Fang",
+    "zh": "巨蛇鋒牙",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6695.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Serylda's Grudge": {
+    "id": "6694",
+    "en": "Serylda's Grudge",
+    "zh": "席利妲咒怨",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6694.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Spirit Visage": {
+    "id": "3065",
+    "en": "Spirit Visage",
+    "zh": "振奮盔甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3065.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Statikk Shiv": {
+    "id": "3087",
+    "en": "Statikk Shiv",
+    "zh": "史提克彈簧刀",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3087.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Sterak's Gage": {
+    "id": "3053",
+    "en": "Sterak's Gage",
+    "zh": "史特拉克手套",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3053.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Stormrazor": {
+    "id": "3095",
+    "en": "Stormrazor",
+    "zh": "狂暴利刃",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3095.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Stormsurge": {
+    "id": "4646",
+    "en": "Stormsurge",
+    "zh": "雷霆風暴",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/4646.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Stridebreaker": {
+    "id": "6631",
+    "en": "Stridebreaker",
+    "zh": "步履破壞者",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6631.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Sundered Sky": {
+    "id": "6610",
+    "en": "Sundered Sky",
+    "zh": "突破天際",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/6610.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Sunfire Aegis": {
+    "id": "3068",
+    "en": "Sunfire Aegis",
+    "zh": "日炎聖盾",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3068.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Thornmail": {
+    "id": "3075",
+    "en": "Thornmail",
+    "zh": "荊棘之甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3075.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Trinity Force": {
+    "id": "3078",
+    "en": "Trinity Force",
+    "zh": "三相之力",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3078.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Unending Despair": {
+    "id": "2502",
+    "en": "Unending Despair",
+    "zh": "無盡絕望",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/2502.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Void Staff": {
+    "id": "3135",
+    "en": "Void Staff",
+    "zh": "虛空之杖",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3135.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Warmog's Armor": {
+    "id": "3083",
+    "en": "Warmog's Armor",
+    "zh": "好戰者鎧甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3083.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Zeke's Convergence": {
+    "id": "3050",
+    "en": "Zeke's Convergence",
+    "zh": "錫柯的聚合之力",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3050.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Bramble Vest": {
+    "id": "3076",
+    "en": "Bramble Vest",
+    "zh": "刺藤胸甲",
+    "icon": "https://ddragon.leagueoflegends.com/cdn/16.23.1/img/item/3076.png",
+    "zhSrc": "Data Dragon zh_TW 16.23.1"
+  },
+  "Infinity Orb": {
+    "id": null,
+    "en": "Infinity Orb",
+    "zh": "無限寶珠",
+    "icon": null,
+    "zhSrc": "WR official patch notes（無限寶珠）",
+    "noIcon": true
+  },
+  "Amaranth's Twinguard": {
+    "id": "2362",
+    "en": "Amaranth's Twinguard",
+    "zh": null,
+    "icon": null,
+    "zhSrc": "official zh-TW name not verified",
+    "noIcon": true,
+    "zhUnverified": true
+  }
+};
+
+const SHEETS = {
+  garen: {
+    build: {
+      "core": [
+        "Black Cleaver",
+        "Hullbreaker",
+        "Dead Man's Plate"
+      ],
+      "situ": "單帶推塔偏破艦；對重甲可改 Serylda／Death's Dance。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "關被動回血／轉刀治療"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速，拖慢 E 轉傷害"
+        },
+        {
+          "name": "Iceborn Gauntlet",
+          "why": "減速＋甲，阻貼臉"
+        }
+      ],
+      "note": "物理沉默鬥士：甲＋重傷為主。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "短換：Q 沉默 → E 轉 → 走開靠被動回。唔好拖長 1v1。贏線就清線推塔；輸線保經驗，打唔過就推線。你主力：優先用佢，除非對線表寫死難打。",
+    favours: [
+      { id:"riven", note:"蓋倫勝率 56.1%", src:"WrTrueMeta" },
+      { id:"irelia", note:"55.9%；沉默斷重置", src:"WrTrueMeta+guides" },
+      { id:"sion", note:"55.6%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"54.1%；風牆擋唔到你", src:"WrTrueMeta+guides" },
+      { id:"nasus", note:"53.8%；前期好壓", src:"WrTrueMeta" },
+      { id:"jayce", note:"SeeMeta 蓋倫 55.3%／杰西對蓋倫 44.7%（Dec 3／4）", src:"SeeMeta" },
+    ],
+    struggles: [
+      { id:"shen", note:"蓋倫 44.1%", src:"WrTrueMeta" },
+      { id:"camille", note:"44.5%；真傷＋牆脫", src:"WrTrueMeta+guides" },
+      { id:"kalista", note:"SeeMeta 43.4%（期望 49.9%）／對方對你 55.7%", src:"SeeMeta+WrTrueMeta" },
+      { id:"gnar", note:"46.1%；被風箏", src:"WrTrueMeta" },
+      { id:"vayne", note:"47.5%", src:"WrTrueMeta+guides" },
+    ],
+  },
+  darius: {
+    build: {
+      "core": [
+        "Stridebreaker",
+        "Sterak's Gage",
+        "Sundered Sky"
+      ],
+      "situ": "需要拉近／清波用 Stridebreaker；續戰 Sterak。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "削弱吸血／換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速，阻疊流血"
+        },
+        {
+          "name": "Dead Man's Plate",
+          "why": "甲＋移速拉開鉤距離"
+        }
+      ],
+      "note": "物理流血：甲、降攻速；唔好長換畀疊滿。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "疊滿流血先大。短換唔夠就唔追。對蓋倫：指南話你剋佢（流血關被動），但統計未必入榜——當操作對線，唔好硬拖。",
+    favours: [
+      { id:"sett", note:"賽特對達瑞斯 46.8% → 你約 53%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 47.1%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德 48.3%", src:"WrTrueMeta" },
+      { id:"irelia", note:"伊瑞莉雅對你偏差（54.4% 對方頁）", src:"WrTrueMeta" },
+      { id:"gwen", note:"關對你 55.3% 對方頁顯示你贏多", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"sion", note:"你 43.5%", src:"WrTrueMeta" },
+      { id:"kennen", note:"44.9%；被風箏", src:"WrTrueMeta" },
+      { id:"fiora", note:"45.1%", src:"WrTrueMeta" },
+      { id:"gnar", note:"45.3%", src:"WrTrueMeta" },
+      { id:"malphite", note:"46.2%；疊甲", src:"WrTrueMeta" },
+    ],
+  },
+  mordekaiser: {
+    build: {
+      "core": [
+        "Riftmaker",
+        "Dusk and Dawn",
+        "Void Staff"
+      ],
+      "situ": "魔穿後期 Void Staff；對重魔抗可早出。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Force of Nature",
+          "why": "魔抗＋移速，抗持續魔傷"
+        },
+        {
+          "name": "Spirit Visage",
+          "why": "魔抗＋治療加成對拼回復"
+        },
+        {
+          "name": "Maw of Malmortius",
+          "why": "爆發魔傷護盾（戰士可出）"
+        }
+      ],
+      "note": "魔傷隔離：魔抗優先。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "出魔抗鞋打 AP。大招隔離前留閃。對蓋倫：略優，但蓋倫可短換走；唔好空大。",
+    favours: [
+      { id:"nasus", note:"納瑟斯 38.9%", src:"WrTrueMeta" },
+      { id:"gnar", note:"吶兒對你約 55.9%（你贏）", src:"WrTrueMeta" },
+      { id:"renekton", note:"雷尼克頓對你 55.3%（你贏）", src:"WrTrueMeta" },
+      { id:"volibear", note:"54.6%（你贏）", src:"WrTrueMeta" },
+      { id:"garen", note:"你對蓋倫約 52%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"riven", note:"你 41.9%", src:"WrTrueMeta" },
+      { id:"ambessa", note:"42.5%", src:"WrTrueMeta" },
+      { id:"yone", note:"44.1%", src:"WrTrueMeta" },
+      { id:"irelia", note:"45.8%（操作高）", src:"WrTrueMeta" },
+      { id:"urgot", note:"46.4%", src:"WrTrueMeta" },
+    ],
+  },
+  sett: {
+    build: {
+      "core": [
+        "Stridebreaker",
+        "Hullbreaker",
+        "Overlord's Bloodmail"
+      ],
+      "situ": "單帶偏破艦＋霸主血甲；對線拉近用 Stridebreaker。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "反打真傷拳同回復"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "削 W 護盾（你係刺客／破盾核時）"
+        }
+      ],
+      "note": "物理＋盾：甲；有爆發破盾可蛇牙。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "W 真傷心係殺招——誘對方入中心。W 交完先打。對蓋倫：略優，蓋倫要側移躲 W。",
+    favours: [
+      { id:"rumble", note:"藍寶對你 63.2%（你大優）", src:"WrTrueMeta" },
+      { id:"urgot", note:"爾加特對你 60.2%", src:"WrTrueMeta" },
+      { id:"volibear", note:"56.6%", src:"WrTrueMeta" },
+      { id:"teemo", note:"54.4%", src:"WrTrueMeta" },
+      { id:"garen", note:"你對蓋倫約 52.1%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"ksante", note:"你 40.6%", src:"WrTrueMeta" },
+      { id:"gwen", note:"43.3%", src:"WrTrueMeta" },
+      { id:"chogath", note:"43.5%", src:"WrTrueMeta" },
+      { id:"shen", note:"43.6%", src:"WrTrueMeta" },
+      { id:"mundo", note:"44.7%", src:"WrTrueMeta" },
+    ],
+  },
+  malphite: {
+    build: {
+      "core": [
+        "Thornmail",
+        "Iceborn Gauntlet",
+        "Frozen Heart"
+      ],
+      "situ": "Baron 甲坦核；打治療／普攻隊優先荊棘＋冰霜之心。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Black Cleaver",
+          "why": "疊破甲打甲坦"
+        },
+        {
+          "name": "Serylda's Grudge / Lord Dominik's Regards",
+          "why": "破甲（視暴擊與否）"
+        },
+        {
+          "name": "Divine Sunderer / %HP 物傷裝",
+          "why": "百分比打高甲"
+        }
+      ],
+      "note": "超高甲坦：破甲／百分比。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "疊甲＋大招開團。線上唔強求單殺。魔傷／真傷會痛。對蓋倫：佢沉默短換，你靠團戰價值。",
+    favours: [
+      { id:"gnar", note:"吶兒對你 63.4%（你大優）", src:"WrTrueMeta" },
+      { id:"kennen", note:"凱能對你 62.9%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 42.4%（打佢舒服）", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 48.2% 你仍略優／團戰", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯 45.9%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"renekton", note:"你 47.5%（Baron）", src:"WrTrueMeta" },
+      { id:"ksante", note:"47.5%", src:"WrTrueMeta" },
+      { id:"riven", note:"48.4%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"49.0%；魔傷", src:"WrTrueMeta" },
+      { id:"garen", note:"SeeMeta：蓋倫對你好過期望", src:"SeeMeta" },
+    ],
+  },
+  ksante: {
+    build: {
+      "core": [
+        "Iceborn Gauntlet",
+        "Unending Despair",
+        "Amaranth's Twinguard"
+      ],
+      "situ": "坦核；對真傷／百分比再補血量裝。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Blade of The Ruined King",
+          "why": "%HP 打血量坦"
+        },
+        {
+          "name": "Thornmail",
+          "why": "對其續戰普攻"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "削護盾（有盾時）"
+        }
+      ],
+      "note": "變形坦／鬥：%HP＋視形態補甲或破盾。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "前期弱，捱過再轉。操作高——低操作預設唔建議盲揀。對蓋倫：早期小心被壓。",
+    favours: [
+      { id:"sett", note:"賽特 40.6%（你打佢）", src:"WrTrueMeta" },
+      { id:"sion", note:"賽恩對你 64.8%（你大優）", src:"WrTrueMeta" },
+      { id:"jax", note:"賈克斯對你 55.8%", src:"WrTrueMeta" },
+      { id:"volibear", note:"55.7%", src:"WrTrueMeta" },
+      { id:"malphite", note:"56.1%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"teemo", note:"你 42.9%", src:"WrTrueMeta" },
+      { id:"riven", note:"45.5%（操作高）", src:"WrTrueMeta" },
+      { id:"shen", note:"47.3%", src:"WrTrueMeta" },
+      { id:"jayce", note:"47.8%", src:"WrTrueMeta" },
+      { id:"garen", note:"你對蓋倫 48.9% → 蓋倫略優；沉默斷招", src:"WrTrueMeta+guides" },
+    ],
+  },
+  jax: {
+    build: {
+      "core": [
+        "Dusk and Dawn",
+        "Riftmaker",
+        "Sterak's Gage"
+      ],
+      "situ": "SeeMeta Baron 偏魔傷核；對線需要 on-hit 時另查場次。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "反制反擊期普攻"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "其被動／R 有魔傷成分時"
+        }
+      ],
+      "note": "E 反擊期唔對普攻；甲＋降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "E 反擊期間唔好被普攻換。後期側線強。對蓋倫：佢 Q 沉默你 E 前會難受——等技能。",
+    favours: [
+      { id:"yasuo", note:"犽宿 34.4%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 41.0%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟對你偏差（你頁顯示贏多）", src:"WrTrueMeta" },
+      { id:"kalista", note:"克黎思妲 40.7%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德 35.7%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"gnar", note:"你 36.5%", src:"WrTrueMeta" },
+      { id:"ambessa", note:"39.9%", src:"WrTrueMeta" },
+      { id:"rumble", note:"42.5%", src:"WrTrueMeta" },
+      { id:"teemo", note:"43.1%", src:"WrTrueMeta" },
+      { id:"ksante", note:"44.2%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫約 51%；沉默趕喺 E 前", src:"WrTrueMeta+guides" },
+    ],
+  },
+  fiora: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Trinity Force",
+        "Hullbreaker"
+      ],
+      "situ": "單帶破艦；對坦克可改破甲／吸血。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "削弱活力回復"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Bramble → Thornmail 路線",
+          "why": "早點重傷"
+        }
+      ],
+      "note": "真傷刺：重傷＋降攻速；純魔抗效益低。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "操作高。Riposte 擋關鍵技能。對蓋倫：誘佢交 Q 先格；數據同指南有分歧。",
+    favours: [
+      { id:"darius", note:"達瑞斯 45.1%（你打佢）", src:"WrTrueMeta" },
+      { id:"sett", note:"賽特 47.8%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 47.5%", src:"WrTrueMeta" },
+      { id:"jayce", note:"統計上杰西打你未必舒服", src:"質性／池內" },
+    ],
+    struggles: [
+      { id:"malphite", note:"你對墨菲特 52.3% 顯示對方優（甲坦）", src:"WrTrueMeta" },
+      { id:"garen", note:"指南難（Riposte）；WrTrueMeta 蓋倫 51.6%——來源分歧，當高操作風險", src:"分歧" },
+      { id:"wukong", note:"悟空對你 65.8%（你大劣）", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比對你尚可／反突進", src:"WrTrueMeta" },
+    ],
+  },
+  camille: {
+    build: {
+      "core": [
+        "Trinity Force",
+        "Hullbreaker",
+        "Serpent's Fang"
+      ],
+      "situ": "對盾隊蛇牙；單帶破艦。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "對 Q 真傷換血同治療"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Dead Man's Plate",
+          "why": "貼臉／拉距"
+        }
+      ],
+      "note": "真傷鉤牆：重傷＋甲／降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "操作高。鉤牆真傷。對蓋倫：好打，但蓋倫可近塔清線唔同你單帶賭。",
+    favours: [
+      { id:"garen", note:"蓋倫對你 44.5% → 你約 55.5%", src:"WrTrueMeta" },
+      { id:"gnar", note:"吶兒對你數據差（你頁 Avoid 有 Gnar）", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿相關樣本你偏優", src:"WrTrueMeta" },
+      { id:"mundo", note:"蒙多 54.8%（你贏）", src:"WrTrueMeta" },
+      { id:"darius", note:"達瑞斯 53.8%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"wukong", note:"你 42.1%", src:"WrTrueMeta" },
+      { id:"gwen", note:"42.4%", src:"WrTrueMeta" },
+      { id:"irelia", note:"42.9%", src:"WrTrueMeta" },
+      { id:"malphite", note:"44.5%", src:"WrTrueMeta" },
+      { id:"fiora", note:"44.8%", src:"WrTrueMeta" },
+    ],
+  },
+  nasus: {
+    build: {
+      "core": [
+        "Sundered Sky",
+        "Trinity Force",
+        "Thornmail"
+      ],
+      "situ": "疊層後三相＋碎裂天穹；對 AD 補荊棘。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Executioner's Calling → Mortal Reminder / Thornmail",
+          "why": "重傷削吸血"
+        },
+        {
+          "name": "Early armor",
+          "why": "前期壓線唔畀免費疊"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "若其出盾裝"
+        }
+      ],
+      "note": "後期疊層恐：前期壓＋重傷。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "Avoid 榜好多 Mid 英雄；上路好打名單相對短。",
+    guide: "前期極弱，疊 Q 為先。被提摩／蓋倫／賈克斯壓就保命叠。後期才有 1v1。",
+    favours: [
+      { id:"urgot", note:"爾加特 54.5%", src:"WrTrueMeta" },
+      { id:"kennen", note:"凱能 54.0%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 52.4%", src:"WrTrueMeta" },
+      { id:"renekton", note:"雷尼克頓 52.1%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"注意：中路樣本有你打犽宿差——Baron 你對犽宿 39.2% 係你劣", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"teemo", note:"你 40.8%", src:"WrTrueMeta" },
+      { id:"jax", note:"41.0%", src:"WrTrueMeta" },
+      { id:"malphite", note:"42.4%", src:"WrTrueMeta" },
+      { id:"mundo", note:"43.0%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"38.9%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 46.2% → 蓋倫約 53.8%", src:"WrTrueMeta" },
+    ],
+  },
+  teemo: {
+    build: {
+      "core": [
+        "Liandry's Torment",
+        "Nashor's Tooth",
+        "Cryptbloom"
+      ],
+      "situ": "消耗／灼燒核；需要清線加速可調順序。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Mercury's Treads / 魔抗鞋",
+          "why": "減弱致盲同魔傷"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "持續毒傷"
+        },
+        {
+          "name": "Oracle Lens／掃視野",
+          "why": "清菇（非裝但必要）"
+        }
+      ],
+      "note": "魔傷風箏：魔抗＋掃菇。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "盲點放菇、遠程磨。被跳進就閃。對蓋倫：可磨，但佢閃進短爆發要小心。",
+    favours: [
+      { id:"nasus", note:"納瑟斯 40.8%", src:"WrTrueMeta" },
+      { id:"ksante", note:"卡桑帝 42.9%", src:"WrTrueMeta" },
+      { id:"jax", note:"賈克斯 43.1%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 44.8%", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比 46.7%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"sett", note:"賽特對你 54.4%", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒對你 52.6%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空對你 52.1%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫約 51%；要掃菇", src:"WrTrueMeta" },
+    ],
+  },
+  shen: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Sunfire Aegis",
+        "Thornmail"
+      ],
+      "situ": "坦核；對魔傷改自然之力／振奮路線。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Serpent's Fang",
+          "why": "削被動／R 盾"
+        },
+        {
+          "name": "Executioner's / Mortal Reminder",
+          "why": "若其偏吸血續戰"
+        },
+        {
+          "name": "Armor or MR by his build",
+          "why": "睇佢出日炎定魔抗再對應"
+        }
+      ],
+      "note": "盾＋支援：破盾優先。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "部分對線樣本混 Jungle。",
+    guide: "線權唔強就換地圖：大招支援，己方推塔。對蓋倫：數據好，但蓋倫會喺你大招時推塔。",
+    favours: [
+      { id:"garen", note:"蓋倫 44.1%——統計上你好剋", src:"WrTrueMeta" },
+      { id:"sett", note:"賽特 43.6%", src:"WrTrueMeta" },
+      { id:"ksante", note:"卡桑帝 47.3%", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比 Avoid：你打慎差，即慎打波比好", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"poppy", note:"波比對你 64.7%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩對你 54.0%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟 Jungle 樣本對你強——Baron 以質性為主", src:"WrTrueMeta" },
+      { id:"sett", note:"互有數據；你對賽特好但要小心 W", src:"WrTrueMeta" },
+    ],
+  },
+  vayne: {
+    build: {
+      "core": [
+        "Kraken Slayer",
+        "Guinsoo's Rageblade",
+        "Blade of The Ruined King"
+      ],
+      "situ": "Baron 同龍路 FAQ 同一 on-hit 核。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "對銀箭換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Dead Man's Plate",
+          "why": "貼臉接近"
+        }
+      ],
+      "note": "真傷風箏：甲＋降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "汎 Baron 專項 Avoid 榜較短；難打以接近型／硬控為主並標質性。",
+    guide: "操作高。銀箭破坦。對蓋倫：好風箏，但前期超脆——被閃進會死。低操作預設唔建議揀汎，除非熟。",
+    favours: [
+      { id:"garen", note:"蓋倫 47.5%", src:"WrTrueMeta" },
+      { id:"darius", note:"SeeMeta／梯隊常見上路汎剋戰士", src:"SeeMeta質性" },
+      { id:"kalista", note:"同為射手對位視情況", src:"質性" },
+    ],
+    struggles: [
+      { id:"malphite", note:"大招／接近", src:"質性+常見" },
+      { id:"sett", note:"短爆發接近", src:"質性" },
+      { id:"zed", note:"刺客接近（多中路）", src:"質性" },
+    ],
+  },
+  aatrox: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Death's Dance",
+        "Serylda's Grudge"
+      ],
+      "situ": "續戰死亡之舞；對甲 Serylda。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Mortal Reminder / Morellonomicon",
+          "why": "重傷關回復（物／魔視你定位）"
+        },
+        {
+          "name": "Thornmail",
+          "why": "物傷路線重傷"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "若其偏魔傷裝"
+        }
+      ],
+      "note": "高回復：重傷必帶。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "躲甜區 Q。出重傷打回復。對蓋倫：樣本唔突出，短換＋重傷，唔拖長。",
+    favours: [
+      { id:"urgot", note:"爾加特 57.3%", src:"WrTrueMeta" },
+      { id:"mundo", note:"蒙多 55.6%", src:"WrTrueMeta" },
+      { id:"sion", note:"賽恩 55.6%", src:"WrTrueMeta" },
+      { id:"gwen", note:"關 55.3%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 54.1%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 28.6%（你打佢）", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"malphite", note:"你 45.9%", src:"WrTrueMeta" },
+      { id:"ambessa", note:"46.8%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"47.1%", src:"WrTrueMeta" },
+      { id:"ornn", note:"47.3%", src:"WrTrueMeta" },
+      { id:"gnar", note:"47.4%", src:"WrTrueMeta" },
+    ],
+  },
+  renekton: {
+    build: {
+      "core": [
+        "Blade of The Ruined King",
+        "Mortal Reminder",
+        "Hullbreaker"
+      ],
+      "situ": "對治療優先致命提醒；單帶破艦。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "怒氣治療"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Iceborn Gauntlet",
+          "why": "減速阻 Slice/Dice"
+        }
+      ],
+      "note": "怒氣戰士：甲＋重傷。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "怒氣高先換。後期團戰威脅下降就轉帶線／開團。對杰西：SeeMeta 當日你好打。",
+    favours: [
+      { id:"malphite", note:"墨菲特 47.5%（你打佢）", src:"WrTrueMeta" },
+      { id:"jayce", note:"SeeMeta：杰西對你 44.2%（你優）", src:"SeeMeta" },
+      { id:"wukong", note:"悟空 45.5%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德 38.5%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 40.0%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"nasus", note:"納瑟斯對你 52.1%（後期）", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比對你 57.9%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱對你 55.3%", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒對你 53.4%", src:"WrTrueMeta" },
+    ],
+  },
+  volibear: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Statikk Shiv",
+        "Dusk and Dawn"
+      ],
+      "situ": "SeeMeta Baron 偏心之鋼＋攻速魔傷；坦核變體另查場次。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "咬擊回復"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "其魔傷被動／雷擊"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "削盾"
+        }
+      ],
+      "note": "混合傷＋盾＋回：重傷＋視裝補魔抗／破盾。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "大招衝線強，塔下換血要小心。被風箏就出接近裝。對蓋倫：數據略優。",
+    favours: [
+      { id:"riven", note:"雷玟 38.2%", src:"WrTrueMeta" },
+      { id:"tryndamere", note:"泰達米爾 36.7%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空 42.9%", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比 44.2%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 47.6%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"sett", note:"賽特對你 56.6%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱對你 54.6%", src:"WrTrueMeta" },
+      { id:"jax", note:"賈克斯後期／對位視裝", src:"質性" },
+      { id:"teemo", note:"風箏", src:"質性" },
+    ],
+  },
+  mundo: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Sunfire Aegis",
+        "Thornmail"
+      ],
+      "situ": "血量坦核；對重傷隊注意節奏。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Mortal Reminder / Morellonomicon",
+          "why": "重傷關被動回"
+        },
+        {
+          "name": "Blade of The Ruined King",
+          "why": "%HP 打高血"
+        },
+        {
+          "name": "Liandry's Torment",
+          "why": "魔傷持續燒高血（法師）"
+        }
+      ],
+      "note": "超高回復血牛：重傷＋%HP／灼燒。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "低操作坦。怕重傷同百分比。對蓋倫：略劣，出裝注意續戰。",
+    favours: [
+      { id:"sett", note:"賽特 44.7%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 30.9%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 43.0%", src:"WrTrueMeta" },
+      { id:"tryndamere", note:"泰達米爾 42.9%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 36.4%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"aatrox", note:"厄薩斯對你 55.6%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空對你 64.1%", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒對你 54.8%", src:"WrTrueMeta" },
+      { id:"gwen", note:"關常見剋蒙多", src:"質性+常見" },
+      { id:"garen", note:"蓋倫約 51.8%；你要小心重傷", src:"WrTrueMeta" },
+    ],
+  },
+  gwen: {
+    build: {
+      "core": [
+        "Dusk and Dawn",
+        "Riftmaker",
+        "Rabadon's Deathcap"
+      ],
+      "situ": "魔傷核；對重魔抗可插 Void Staff。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Force of Nature",
+          "why": "魔抗抗剪"
+        },
+        {
+          "name": "Spirit Visage",
+          "why": "對拼其吸血"
+        },
+        {
+          "name": "Morellonomicon",
+          "why": "法師路線重傷"
+        }
+      ],
+      "note": "魔傷％血：魔抗＋重傷。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "迷霧內續戰。對蓋倫：數據偏劣，霧外被沉默短換會痛。",
+    favours: [
+      { id:"sett", note:"賽特 43.3%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 43.1%", src:"WrTrueMeta" },
+      { id:"olaf", note:"歐拉夫 31.3%", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒 42.4%", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比 39.1%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"yone", note:"永恩對你 60.6%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯對你 55.3%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 53.8%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱對你約 54%", src:"WrTrueMeta" },
+    ],
+  },
+  kayle: {
+    build: {
+      "core": [
+        "Nashor's Tooth",
+        "Dusk and Dawn",
+        "Rabadon's Deathcap"
+      ],
+      "situ": "發育核；六級前保命優先。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Early dive / Ignite pressure",
+          "why": "六級前必須施壓"
+        },
+        {
+          "name": "Force of Nature / Maw",
+          "why": "成型後魔抗"
+        },
+        {
+          "name": "Assassin burst (Eclipse 等)",
+          "why": "跳進秒殺窗"
+        }
+      ],
+      "note": "後期天使：前期殺；後期魔抗＋爆發。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "Avoid「好打」榜幾乎冇 Baron 池內英雄；好打邊隻樣本極薄。",
+    guide: "前期極弱，六級前可被殺穿。後期遠程強。對蓋倫：數據早期蓋倫好，指南後期你強——實戰前中期要活。",
+    favours: [
+      { id:"camille", note:"卡蜜兒相關 Avoid 顯示你有勝場（樣本薄）", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"irelia", note:"你 15.0%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"28.6%", src:"WrTrueMeta" },
+      { id:"mundo", note:"36.4%", src:"WrTrueMeta" },
+      { id:"urgot", note:"38.1%", src:"WrTrueMeta" },
+      { id:"malphite", note:"38.3%", src:"WrTrueMeta" },
+      { id:"sett", note:"38.6%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 46.5%；指南話後期剋蓋倫——來源分歧", src:"分歧" },
+    ],
+  },
+  riven: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Death's Dance",
+        "Serylda's Grudge"
+      ],
+      "situ": "刺客／鬥士核；對甲破甲。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "換血回復"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor boots early",
+          "why": "前期硬剛連招"
+        }
+      ],
+      "note": "能量戰士：甲；空窗再打。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "操作高。三 Q 交完有空窗。對蓋倫：數據難受，沉默斷連段。低操作篩選會收起。",
+    favours: [
+      { id:"sion", note:"賽恩 69.2%", src:"WrTrueMeta" },
+      { id:"irelia", note:"伊瑞莉雅 65.8%", src:"WrTrueMeta" },
+      { id:"kennen", note:"凱能 61.8%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 58.2%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱 58.1%", src:"WrTrueMeta" },
+      { id:"ksante", note:"卡桑帝 54.5%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"volibear", note:"你 38.2%", src:"WrTrueMeta" },
+      { id:"poppy", note:"39.1%", src:"WrTrueMeta" },
+      { id:"jax", note:"41.4%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 43.9%／蓋倫頁 56.1%", src:"WrTrueMeta" },
+      { id:"rumble", note:"44.0%", src:"WrTrueMeta" },
+      { id:"teemo", note:"44.1%", src:"WrTrueMeta" },
+    ],
+  },
+  irelia: {
+    build: {
+      "core": [
+        "Trinity Force",
+        "Blade of The Ruined King",
+        "Death's Dance"
+      ],
+      "situ": "重置連段核；續戰死亡之舞。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "重置吸血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速斷節奏"
+        },
+        {
+          "name": "Iceborn Gauntlet",
+          "why": "減速"
+        }
+      ],
+      "note": "重置刺客鬥士：重傷＋降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "操作高。兵線疊被動。對蓋倫：沉默斷重置，數據差。",
+    favours: [
+      { id:"kayle", note:"凱爾 15.0%（你打佢）", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒 42.9%（你打佢）", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 36.0%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 41.5%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"garen", note:"蓋倫 55.9%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟對你 65.8%", src:"WrTrueMeta" },
+      { id:"darius", note:"達瑞斯常見壓你", src:"WrTrueMeta質性" },
+      { id:"sett", note:"賽特對你 57.6%", src:"WrTrueMeta" },
+    ],
+  },
+  chogath: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Unending Despair",
+        "Gargoyle Stoneplate"
+      ],
+      "situ": "疊血坦核；對線看敵方物／魔補甲或魔抗。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Blade of The Ruined King / %HP",
+          "why": "打疊血"
+        },
+        {
+          "name": "Black Cleaver / Void Staff",
+          "why": "視其甲／魔抗裝破抗"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "若出盾"
+        }
+      ],
+      "note": "疊血法坦：%HP＋對應破抗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "吞疊層。真傷同風箏難受。團戰有沉默／擊飛。",
+    favours: [
+      { id:"sett", note:"賽特 43.5%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 38.8%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱 47.6%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空 42.6%", src:"WrTrueMeta" },
+      { id:"jayce", note:"SeeMeta 列科加斯打杰西舒服", src:"SeeMeta" },
+    ],
+    struggles: [
+      { id:"gwen", note:"關常見剋你", src:"SeeMeta質性" },
+      { id:"ambessa", note:"安比薩 SeeMeta 易打你", src:"SeeMeta" },
+      { id:"fiora", note:"破綻真傷", src:"質性" },
+      { id:"garen", note:"均勢；沉默短換", src:"質性" },
+    ],
+  },
+  gnar: {
+    build: {
+      "core": [
+        "Trinity Force",
+        "Black Cleaver",
+        "Sterak's Gage"
+      ],
+      "situ": "小吶兒攻速核；變大後偏坦裝場次另計。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Dead Man's Plate",
+          "why": "接近小吶兒"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "大吶兒混合傷"
+        },
+        {
+          "name": "Thornmail",
+          "why": "對其普攻換血"
+        }
+      ],
+      "note": "風箏射手型：貼臉裝＋視形態補抗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "睇怒氣。小吶兒風箏，大吶兒開團。對蓋倫：數據好。操作偏高。",
+    favours: [
+      { id:"poppy", note:"波比 32.0%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空 29.8%", src:"WrTrueMeta" },
+      { id:"jax", note:"賈克斯 36.5%", src:"WrTrueMeta" },
+      { id:"darius", note:"達瑞斯 45.3%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 46.1%", src:"WrTrueMeta" },
+      { id:"tryndamere", note:"泰達米爾 38.5%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"malphite", note:"墨菲特對你 63.4%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱對你 55.9%", src:"WrTrueMeta" },
+      { id:"sett", note:"賽特對你 54.1%", src:"WrTrueMeta" },
+      { id:"renekton", note:"雷尼克頓常見壓小吶兒", src:"質性" },
+    ],
+  },
+  urgot: {
+    build: {
+      "core": [
+        "Black Cleaver",
+        "Thornmail",
+        "Gargoyle Stoneplate"
+      ],
+      "situ": "黑切＋坦；對 AD／治療荊棘。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "掃射換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor + HP",
+          "why": "抗處決線前傷害"
+        }
+      ],
+      "note": "腿炮物理：甲＋降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "",
+    guide: "側走避腿炮。處決距離內先打。樣本上好打名單偏短。",
+    favours: [
+      { id:"mordekaiser", note:"魔凱 46.4%（你打佢）", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 38.1%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"nasus", note:"納瑟斯對你 54.5%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯對你 57.3%", src:"WrTrueMeta" },
+      { id:"sett", note:"賽特對你 60.2%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿對你 55.6%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 49.0% 略優於你", src:"WrTrueMeta" },
+    ],
+  },
+  kennen: {
+    build: {
+      "core": [
+        "Kraken Slayer",
+        "Guinsoo's Rageblade",
+        "Blade of The Ruined King"
+      ],
+      "situ": "SeeMeta Baron 偏 on-hit；AP 爆發核係 Mid FAQ，上路以呢組為準。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Force of Nature / Maw",
+          "why": "魔抗抗雷暴"
+        },
+        {
+          "name": "Mercury's Treads",
+          "why": "減弱暈控鏈"
+        },
+        {
+          "name": "Early MR components",
+          "why": "對線被消耗"
+        }
+      ],
+      "note": "魔傷／控制：魔抗＋韌性。若走 on-hit 核再補甲。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "遠程電＋大招開團。被跳進要閃。對蓋倫：略優，但蓋倫閃進要留電。",
+    favours: [
+      { id:"darius", note:"達瑞斯 44.9%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 39.3%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德 46.7%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"malphite", note:"墨菲特對你 62.9%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿對你 59.5%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟對你 61.8%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩對你 61.1%", src:"WrTrueMeta" },
+      { id:"poppy", note:"波比對你 72.2%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 48.0%", src:"WrTrueMeta" },
+    ],
+  },
+  ornn: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Sunfire Aegis",
+        "Thornmail"
+      ],
+      "situ": "坦核；看對面物／魔調裝。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Blade of The Ruined King / %HP",
+          "why": "打高抗坦"
+        },
+        {
+          "name": "Black Cleaver",
+          "why": "破甲"
+        },
+        {
+          "name": "Void Staff",
+          "why": "法師破魔抗"
+        }
+      ],
+      "note": "鍛造超坦：%HP＋破抗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "前期線權一般，靠裝備升級同團戰二段。被推就換地圖。",
+    favours: [
+      { id:"olaf", note:"歐拉夫 40.0%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 38.6%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯 47.3%", src:"WrTrueMeta" },
+      { id:"tryndamere", note:"（坦度對單帶）質性", src:"質性" },
+    ],
+    struggles: [
+      { id:"yasuo", note:"犽宿對你 55.2%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德對你 53.6%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空對你 52.2%", src:"WrTrueMeta" },
+      { id:"ksante", note:"卡桑帝常見壓", src:"質性" },
+      { id:"garen", note:"均勢偏可；蓋倫可推換", src:"質性" },
+    ],
+  },
+  yone: {
+    build: {
+      "core": [
+        "Blade of The Ruined King",
+        "Lord Dominik's Regards",
+        "Infinity Edge"
+      ],
+      "situ": "暴擊破甲核；護盾隊可改蛇牙場次。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "對雙刀換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor early",
+          "why": "抗進場"
+        }
+      ],
+      "note": "混合暴擊刺客：甲為主。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "E 出去有回歸窗。對蓋倫：數據偏劣，落地被沉默會痛。操作高。",
+    favours: [
+      { id:"gwen", note:"關 60.6%", src:"WrTrueMeta" },
+      { id:"kennen", note:"凱能 61.1%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"魔凱 55.9%", src:"WrTrueMeta" },
+      { id:"rumble", note:"藍寶 54.7%", src:"WrTrueMeta" },
+      { id:"shen", note:"慎 54.0%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 51.6%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"jayce", note:"你 41.2%", src:"WrTrueMeta" },
+      { id:"jax", note:"42.5%", src:"WrTrueMeta" },
+      { id:"malphite", note:"44.4%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"中路樣本 44.5%", src:"WrTrueMeta Mid" },
+      { id:"garen", note:"你 46.4%／蓋倫頁約 53.6%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟 42.4%（你劣）", src:"WrTrueMeta" },
+    ],
+  },
+  sion: {
+    build: {
+      "core": [
+        "Unending Despair",
+        "Warmog's Armor",
+        "Thornmail"
+      ],
+      "situ": "血量／回血坦核。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Blade of The Ruined King / Liandry's",
+          "why": "%HP／灼燒打血牛"
+        },
+        {
+          "name": "Serpent's Fang",
+          "why": "削魂爐盾"
+        },
+        {
+          "name": "Grievous if sustain build",
+          "why": "高回復變體"
+        }
+      ],
+      "note": "血牛衝車：%HP＋破盾。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "充能 Q 好打中。死亡被動可換塔。對蓋倫：數據差，短換被沉默。",
+    favours: [
+      { id:"darius", note:"達瑞斯 43.5%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 41.6%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空 40.0%", src:"WrTrueMeta" },
+      { id:"kayle", note:"凱爾 40.0%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"riven", note:"雷玟對你 69.2%", src:"WrTrueMeta" },
+      { id:"ksante", note:"卡桑帝對你 64.8%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿對你 57.1%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯對你 55.6%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫 55.6%", src:"WrTrueMeta" },
+    ],
+  },
+  wukong: {
+    build: {
+      "core": [
+        "Sunfire Aegis",
+        "Divine Sunderer",
+        "Thornmail"
+      ],
+      "situ": "Baron FAQ 坦／破甲核；Jungle 另有三相核唔套用。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Control wards / Oracle",
+          "why": "識破分身（視野）"
+        },
+        {
+          "name": "Thornmail",
+          "why": "對其普攻核"
+        },
+        {
+          "name": "Armor",
+          "why": "抗棍棒物理"
+        }
+      ],
+      "note": "分身戰士：甲＋唔打錯分身。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "分身騙技能。對蓋倫：略劣，唔好被沉默後硬換。",
+    favours: [
+      { id:"fiora", note:"菲歐拉 65.8%", src:"WrTrueMeta" },
+      { id:"mundo", note:"蒙多 64.1%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"犽宿 58.8%", src:"WrTrueMeta" },
+      { id:"camille", note:"卡蜜兒 57.9%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩 57.3%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 57.3%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"gnar", note:"你 29.8%", src:"WrTrueMeta" },
+      { id:"sion", note:"40.0%", src:"WrTrueMeta" },
+      { id:"malphite", note:"41.2%", src:"WrTrueMeta" },
+      { id:"kayle", note:"42.1%", src:"WrTrueMeta" },
+      { id:"chogath", note:"42.6%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 48.2%／蓋倫約 51.8%", src:"WrTrueMeta" },
+    ],
+  },
+  ambessa: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Serylda's Grudge",
+        "Death's Dance"
+      ],
+      "situ": "日蝕起步；對甲／續戰調 Serylda、死亡之舞。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor boots",
+          "why": "前期連招"
+        }
+      ],
+      "note": "突進戰士：甲；技能空窗反打。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "對線以 SeeMeta 期望差為主；pair 絕對勝率接近 50%。",
+    guide: "操作高、能量管理。SeeMeta Baron S 檔約 52.6%（Dec 3）。低操作篩選會收起。",
+    favours: [
+      { id:"chogath", note:"科加斯 SeeMeta 55.1%（期望 51.4%）", src:"SeeMeta Dec 3" },
+      { id:"mordekaiser", note:"魔凱 53.3%（期望 50.5%）", src:"SeeMeta" },
+      { id:"ksante", note:"卡桑帝 51.0%（期望 50.3%）", src:"SeeMeta" },
+      { id:"jax", note:"賈克斯 39.9%（WrTrueMeta 對方頁）", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"darius", note:"SeeMeta 50.6%（期望 52.5%）", src:"SeeMeta" },
+      { id:"aatrox", note:"51.3%（期望 52.4%）", src:"SeeMeta" },
+      { id:"sett", note:"50.4%（期望 51.3%）", src:"SeeMeta" },
+      { id:"garen", note:"50.1%（期望 50.9%）——略差過期望", src:"SeeMeta" },
+    ],
+  },
+  rumble: {
+    build: {
+      "core": [
+        "Liandry's Torment",
+        "Stormsurge",
+        "Infinity Orb"
+      ],
+      "situ": "灼燒＋爆發魔核。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Force of Nature",
+          "why": "持續火焰魔傷"
+        },
+        {
+          "name": "Spirit Visage",
+          "why": "對拼"
+        },
+        {
+          "name": "Morellonomicon",
+          "why": "法師重傷若其有吸血裝"
+        }
+      ],
+      "note": "過熱魔傷：魔抗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "熱力管理。遠程磨蓋倫有效。被賽特接近好痛。",
+    favours: [
+      { id:"jax", note:"賈克斯 42.5%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟 44.0%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 46.5%", src:"WrTrueMeta" },
+      { id:"garen", note:"SeeMeta 列蓋倫難打你（消耗）", src:"SeeMeta" },
+    ],
+    struggles: [
+      { id:"sett", note:"賽特對你 63.2%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩對你 54.7%", src:"WrTrueMeta" },
+      { id:"malphite", note:"墨菲特對你偏優（常見）", src:"質性" },
+      { id:"olaf", note:"接近型", src:"質性" },
+    ],
+  },
+  poppy: {
+    build: {
+      "core": [
+        "Heartsteel",
+        "Sunfire Aegis",
+        "Thornmail"
+      ],
+      "situ": "坦核；反突進對線仍以坦裝為主。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Blade of The Ruined King / %HP",
+          "why": "打坦"
+        },
+        {
+          "name": "Avoid dash-in while W up",
+          "why": "W 反突進期間唔交位移（非裝）"
+        },
+        {
+          "name": "Black Cleaver",
+          "why": "破甲"
+        }
+      ],
+      "note": "反突進坦：等 W 交完再進；破甲／%HP。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "W 反突進。打位移英雄舒服。對蓋倫：略劣勢，誘 W 後再打。",
+    favours: [
+      { id:"kennen", note:"凱能 72.2%", src:"WrTrueMeta" },
+      { id:"shen", note:"慎 64.7%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟 60.9%", src:"WrTrueMeta" },
+      { id:"jayce", note:"杰西 59.0%", src:"WrTrueMeta" },
+      { id:"renekton", note:"雷尼克頓 57.9%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"厄薩斯 54.7%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"gnar", note:"你 32.0%", src:"WrTrueMeta" },
+      { id:"olaf", note:"33.3%", src:"WrTrueMeta" },
+      { id:"camille", note:"37.8%", src:"WrTrueMeta" },
+      { id:"gwen", note:"39.1%", src:"WrTrueMeta" },
+      { id:"yone", note:"40.0%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 47.9%／TheNexus 話蓋倫令你難受", src:"WrTrueMeta+TheNexus" },
+    ],
+  },
+  jayce: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Serpent's Fang",
+        "Serylda's Grudge"
+      ],
+      "situ": "對盾蛇牙；對甲 Serylda。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Dead Man's Plate / Plated Steelcaps",
+          "why": "抗砲型消耗、貼臉"
+        },
+        {
+          "name": "Thornmail",
+          "why": "鎚形態換血"
+        },
+        {
+          "name": "Armor",
+          "why": "物理為主"
+        }
+      ],
+      "note": "變身炮手：甲＋逼鎚形態空窗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "SeeMeta 對線榜日與日會郁；以 2026-12-03／04 為準。達瑞斯 pair 來源有分歧。",
+    guide: "官方難度 High。SeeMeta Baron C 49.3% 選率 3.5%（Dec 3／4）。唔屬低操作篩選。對蓋倫：當日數據你劣——誘擊退，唔直線追戳。",
+    favours: [
+      { id:"yasuo", note:"犽宿 30.8%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩 41.2%", src:"WrTrueMeta" },
+      { id:"smolder", note:"史矛德 37.0%", src:"WrTrueMeta" },
+      { id:"gnar", note:"SeeMeta 易打吶兒（當日）", src:"SeeMeta" },
+      { id:"ksante", note:"SeeMeta 易打卡桑帝（當日）", src:"SeeMeta" },
+    ],
+    struggles: [
+      { id:"renekton", note:"SeeMeta 你 44.2%（期望 49.7%）", src:"SeeMeta Dec 3" },
+      { id:"garen", note:"SeeMeta 你 44.7%（期望 47.6%）；蓋倫頁 55.3%", src:"SeeMeta" },
+      { id:"sett", note:"45.0%", src:"SeeMeta" },
+      { id:"malphite", note:"45.4%／WrTrueMeta 45.5%", src:"SeeMeta+WrTrueMeta" },
+      { id:"sion", note:"WrTrueMeta 41.6%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟對你 58.2%", src:"WrTrueMeta" },
+    ],
+  },
+  zed: {
+    build: {
+      "core": [
+        "Eclipse",
+        "Serpent's Fang",
+        "Serylda's Grudge"
+      ],
+      "situ": "SeeMeta 無 Baron 出裝欄；呢組係 Mid FAQ 核，Baron 樣本薄——只作參考。",
+      "thin": true,
+      "lane": "Mid（Baron 無獨立核）",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Plated Steelcaps / armor",
+          "why": "抗物理刺客"
+        },
+        {
+          "name": "Death's Dance",
+          "why": "延遲爆發（戰士）"
+        },
+        {
+          "name": "Control wards",
+          "why": "預判影分身位置"
+        }
+      ],
+      "note": "物理刺客（Baron 稀）：甲；等影子交完再打。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "WrTrueMeta 對線幾乎全係 Mid／Jungle，唔係 Baron。",
+    guide: "多數打中路。等影分身交完先打；唔追影子。對蓋倫：Baron ≥1% 對線樣本不足，唔標勝率——蓋倫出甲、清線。",
+    favours: [
+      { id:"yone", note:"永恩 Mid 樣本 47.8%（你略優）", src:"WrTrueMeta Mid" },
+      { id:"riven", note:"雷玟 Jungle 樣本 51.4%", src:"WrTrueMeta Jungle" },
+    ],
+    struggles: [
+      { id:"teemo", note:"你 34.7%（Mid）", src:"WrTrueMeta Mid" },
+      { id:"kennen", note:"38.3%（Mid）", src:"WrTrueMeta Mid" },
+      { id:"jayce", note:"44.4%（Mid）", src:"WrTrueMeta Mid" },
+      { id:"darius", note:"48.8%（Jungle）", src:"WrTrueMeta Jungle" },
+    ],
+  },
+  kalista: {
+    build: {
+      "core": [
+        "Blade of The Ruined King",
+        "Guinsoo's Rageblade",
+        "Runaan's Hurricane"
+      ],
+      "situ": "Baron FAQ 同龍路 on-hit 核。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "拔矛回復／換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Dead Man's Plate",
+          "why": "追跳戳"
+        }
+      ],
+      "note": "跳躍射手：甲＋降攻速。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "操作高。跳位風箏。對蓋倫：數據好，但被硬控／閃進會爆。",
+    favours: [
+      { id:"garen", note:"蓋倫約 44%（你 55.7%）", src:"WrTrueMeta" },
+      { id:"urgot", note:"爾加特 60.0%", src:"WrTrueMeta" },
+      { id:"gwen", note:"關 57.1%", src:"WrTrueMeta" },
+      { id:"volibear", note:"弗力貝爾 55.6%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"malphite", note:"你 32.3%", src:"WrTrueMeta" },
+      { id:"nasus", note:"35.3%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"36.4%", src:"WrTrueMeta" },
+      { id:"sett", note:"37.8%", src:"WrTrueMeta" },
+      { id:"ksante", note:"38.1%", src:"WrTrueMeta" },
+      { id:"renekton", note:"39.1%", src:"WrTrueMeta" },
+      { id:"jax", note:"40.7%", src:"WrTrueMeta" },
+    ],
+  },
+  yasuo: {
+    build: {
+      "core": [
+        "Blade of The Ruined King",
+        "Essence Reaver",
+        "Mortal Reminder"
+      ],
+      "situ": "SeeMeta 寫 Baron「Too little data on items」；顯示 Mid FAQ 核作參考。",
+      "thin": true,
+      "lane": "Mid（Baron 道具數據不足）",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "暴擊換血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor",
+          "why": "風牆擋唔到非飛彈技能時用技能換"
+        }
+      ],
+      "note": "暴擊風牆：甲；用技能換血。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "風牆擋遠程技能，擋唔到蓋倫。對蓋倫：數據差。操作高。",
+    favours: [
+      { id:"kennen", note:"凱能 59.5%", src:"WrTrueMeta" },
+      { id:"sion", note:"賽恩 57.1%", src:"WrTrueMeta" },
+      { id:"urgot", note:"爾加特 55.6%", src:"WrTrueMeta" },
+      { id:"yone", note:"永恩 55.2%", src:"WrTrueMeta" },
+      { id:"ornn", note:"鄂爾 55.2%", src:"WrTrueMeta" },
+      { id:"riven", note:"雷玟 53.9%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"jayce", note:"你 30.8%", src:"WrTrueMeta" },
+      { id:"mundo", note:"30.9%", src:"WrTrueMeta" },
+      { id:"jax", note:"34.4%", src:"WrTrueMeta" },
+      { id:"irelia", note:"36.0%", src:"WrTrueMeta" },
+      { id:"chogath", note:"38.8%", src:"WrTrueMeta" },
+      { id:"garen", note:"你 45.9%／蓋倫 54.1%", src:"WrTrueMeta" },
+    ],
+  },
+  tryndamere: {
+    build: {
+      "core": [
+        "Blade of The Ruined King",
+        "Mortal Reminder",
+        "Stormrazor"
+      ],
+      "situ": "Baron FAQ；Jungle 另有 Infinity Edge 核唔套用。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Mortal Reminder / Thornmail",
+          "why": "重傷削狂暴回血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速／暴擊節奏"
+        },
+        {
+          "name": "Armor",
+          "why": "大招期間唔對賭 1v1"
+        }
+      ],
+      "note": "無敵暴擊：重傷＋甲；R 完再殺。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "Avoid「好打」榜幾乎冇顯示池內 Baron；好打邊隻偏薄。",
+    guide: "大招無敵期間唔好同佢賭斬殺。六級前可壓。對蓋倫：略劣，大招完再打。",
+    favours: [
+      { id:"kayle", note:"後期單帶壓凱爾（質性；早期你未必）", src:"質性" },
+    ],
+    struggles: [
+      { id:"yasuo", note:"你 26.3%", src:"WrTrueMeta" },
+      { id:"kalista", note:"35.3%", src:"WrTrueMeta" },
+      { id:"volibear", note:"36.7%", src:"WrTrueMeta" },
+      { id:"rumble", note:"37.5%", src:"WrTrueMeta" },
+      { id:"gnar", note:"38.5%", src:"WrTrueMeta" },
+      { id:"gwen", note:"39.4%", src:"WrTrueMeta" },
+      { id:"ksante", note:"40.7%", src:"WrTrueMeta" },
+    ],
+  },
+  olaf: {
+    build: {
+      "core": [
+        "Trinity Force",
+        "Zeke's Convergence",
+        "Hullbreaker"
+      ],
+      "situ": "Baron FAQ；Jungle 第三件偏 Death's Dance。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Thornmail",
+          "why": "吸血"
+        },
+        {
+          "name": "Frozen Heart",
+          "why": "降攻速"
+        },
+        {
+          "name": "Armor + kiting MS",
+          "why": "大招解控時風箏斧頭"
+        }
+      ],
+      "note": "解控狂戰士：甲＋重傷。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "斧頭撿返先有節奏。大招解控。對蓋倫：數據優，蓋倫要短換走。相對低操作。",
+    favours: [
+      { id:"poppy", note:"波比 33.3%", src:"WrTrueMeta" },
+      { id:"urgot", note:"爾加特 70.6%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 67.6%", src:"WrTrueMeta" },
+      { id:"mundo", note:"蒙多 60.0%", src:"WrTrueMeta" },
+      { id:"aatrox", note:"Jungle 樣本你打佢好強——Baron 以質性", src:"WrTrueMeta Jungle" },
+      { id:"garen", note:"你對蓋倫 54.0%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"gwen", note:"你 31.3%", src:"WrTrueMeta" },
+      { id:"riven", note:"37.5%", src:"WrTrueMeta" },
+      { id:"sett", note:"39.7%", src:"WrTrueMeta" },
+      { id:"ornn", note:"40.0%", src:"WrTrueMeta" },
+      { id:"yone", note:"43.2%", src:"WrTrueMeta" },
+      { id:"darius", note:"44.2%", src:"WrTrueMeta" },
+    ],
+  },
+  sylas: {
+    build: {
+      "core": [
+        "Hextech Rocketbelt",
+        "Riftmaker",
+        "Rabadon's Deathcap"
+      ],
+      "situ": "Baron FAQ；Mid 另有 Lich Bane 核唔套用。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Morellonomicon / Executioner's",
+          "why": "重傷削 W 治療"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "魔抗"
+        },
+        {
+          "name": "Seeker's Armguard 路線",
+          "why": "躲爆發（法師）"
+        }
+      ],
+      "note": "魔傷偷大：魔抗＋重傷。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: true,
+    note: "好打邊隻 Baron 池內幾乎無可靠榜；以難打同質性為主。",
+    guide: "Baron 有人用但禁率好高。偷大招。對蓋倫：SeeMeta 單源你劣。WrTrueMeta 對線頁曾 404。",
+    favours: [
+    ],
+    struggles: [
+      { id:"ksante", note:"你 40.3%（SeeMeta）", src:"SeeMeta" },
+      { id:"sett", note:"42.8%", src:"SeeMeta" },
+      { id:"garen", note:"44.1%", src:"SeeMeta" },
+    ],
+  },
+  smolder: {
+    build: {
+      "core": [
+        "Muramana",
+        "Trinity Force",
+        "Serylda's Grudge"
+      ],
+      "situ": "Baron FAQ 同龍路核心一致。",
+      "thin": false,
+      "lane": "Baron",
+      "src": "SeeMeta 2026-12-03／04",
+      "srcFull": "SeeMeta FAQ · Diamond+ 中國服 · 數據 2026-12-03 · 頁面更新 2026-12-04"
+    },
+    vsItems: {
+      "items": [
+        {
+          "name": "Plated Steelcaps / armor",
+          "why": "抗物理為主輸出"
+        },
+        {
+          "name": "Force of Nature",
+          "why": "被動／技能有魔傷成分時"
+        },
+        {
+          "name": "Early all-in pressure",
+          "why": "疊層前必須壓"
+        }
+      ],
+      "note": "疊層砲手：前期殺；後期視傷類補抗。",
+      "src": "角色反制 · 2026-12-06",
+      "srcFull": "按該英雄傷害／回復／盾／機動角色整理嘅反制裝（WR 道具功能＋上路常見對策）；非 SeeMeta 單一「counter build」表。核對日 2026-12-06。"
+    },
+    thin: false,
+    note: "",
+    guide: "前期疊層弱，7.3g 被削。被跳進就閃。對蓋倫：略劣，前期被壓。",
+    favours: [
+      { id:"ornn", note:"鄂爾 53.6%", src:"WrTrueMeta" },
+      { id:"nasus", note:"納瑟斯 52.5%", src:"WrTrueMeta" },
+      { id:"shen", note:"慎 52.4%", src:"WrTrueMeta" },
+      { id:"wukong", note:"悟空 52.2%", src:"WrTrueMeta" },
+      { id:"urgot", note:"爾加特 52.2%", src:"WrTrueMeta" },
+    ],
+    struggles: [
+      { id:"jax", note:"你 35.7%", src:"WrTrueMeta" },
+      { id:"jayce", note:"37.0%", src:"WrTrueMeta" },
+      { id:"yasuo", note:"38.1%", src:"WrTrueMeta" },
+      { id:"renekton", note:"38.5%", src:"WrTrueMeta" },
+      { id:"mordekaiser", note:"44.4%", src:"WrTrueMeta" },
+      { id:"garen", note:"蓋倫約 52.3%", src:"WrTrueMeta" },
+    ],
+  },
+};
+
+const byId = Object.fromEntries(CHAMPS.map(c => [c.id, c]));
+
+let lowMechOnly = true;
+let selectedId = null;
+let hoverId = null;
+let garenFilter = "all";
+
+const DD_VER = "16.23.1";
+const ICON_KEY = { mundo:"DrMundo", chogath:"Chogath", wukong:"MonkeyKing" };
+function iconUrl(c) {
+  const key = ICON_KEY[c.id] || c.en.replace(/[^A-Za-z]/g, "");
+  return "https://ddragon.leagueoflegends.com/cdn/" + DD_VER + "/img/champion/" + key + ".png";
+}
+function avatar(c, size) {
+  const ini = escHtml((c.zh && c.zh.charAt(0)) || "?");
+  const cls = "av" + (size ? " " + size : "");
+  return '<span class="' + cls + '" data-ini="' + ini + '"><img src="' + escHtml(iconUrl(c)) + '" alt="" width="128" height="128" loading="lazy" decoding="async" onerror="this.parentNode.classList.add(\'fallback\');this.remove()"></span>';
+}
+function champMatches(c, q) {
+  if (!q) return true;
+  const bag = [c.zh, c.en, c.id].concat(c.aka || []).join(" ").toLowerCase();
+  return bag.includes(q);
+}
+
+function mechTag(c) {
+  if (c.mech === "高" || c.mech === "中–高") return '<span class="tag hard-mech">操作高</span>';
+  if (c.lowMech) return '<span class="tag easy-mech">低操作</span>';
+  return '<span class="tag">操作' + escHtml(c.mech) + '</span>';
+}
+
+function renderGrid() {
+  const q = (document.getElementById("search").value || "").trim().toLowerCase();
+  const grid = document.getElementById("champ-grid");
+  const list = CHAMPS.filter(c => {
+    if (lowMechOnly && !c.lowMech && c.id !== "garen") {
+      if (!q) return false;
+    }
+    return champMatches(c, q);
+  });
+  const show = list;
+  grid.innerHTML = show.map(c => {
+    const sel = (selectedId === c.id) ? " selected" : "";
+    const exp = selectedId === c.id ? "true" : "false";
+    return `<div class="card${sel}" role="button" tabindex="0" data-id="${escHtml(c.id)}" aria-label="${escHtml(c.zh)} ${escHtml(c.en)}" aria-expanded="${exp}">
+      ${avatar(c)}
+      <span class="zh">${escHtml(c.zh)}</span>
+      <span class="en">${escHtml(c.en)}</span>
+      <div class="tags">${mechTag(c)}${c.push ? '<span class="tag push">可推塔</span>' : ''}</div>
+    </div>`;
+  }).join("");
+}
+
+function garenVerdict(enemyId) {
+  const list = COUNTERS_INTO[enemyId] || [];
+  const g = list.find(x => x.id === "garen");
+  if (g) return g;
+  /* infer from GAREN_MU */
+  const mu = GAREN_MU.find(m => m.id === enemyId);
+  if (!mu) return null;
+  if (mu.diff === "good") return { ease:"好消息", why: mu.reason, wr: mu.wr, src:"對線表" };
+  if (mu.diff === "hard") return { ease:"警告", why: mu.reason, wr: mu.wr, src:"對線表" };
+  return { ease:"均勢", why: mu.reason, wr: mu.wr, src:"對線表" };
+}
+
+
+function escHtml(s) {
+  return String(s == null ? "" : s)
+    .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
+/** Highlight study-key terms in body copy (not headings). */
+function hl(text) {
+  if (text == null || text === "") return "";
+  let s = escHtml(text);
+  s = s.replace(/\bQ\s*[\/／]\s*W\b/g, '<span class="hl hl-q">Q</span>／<span class="hl hl-w">W</span>');
+  s = s.replace(/\b([QWER])\b/g, (m, k) => '<span class="hl hl-' + k.toLowerCase() + '">' + k + '</span>');
+  const spells = ["閃現","點燃","傳送","懲戒","屏障","鬼魂","虛弱","淨化","Flash","Ignite","Teleport","Smite","Barrier","Ghost","Exhaust","Cleanse"];
+  for (const w of spells) {
+    const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    s = s.replace(re, '<span class="hl hl-spell">' + w + '</span>');
+  }
+  const mechs = ["沉默","重傷","護盾","真傷","破甲","魔抗","風箏","無敵","暈眩","擊飛","回復","吸血","怒氣","疊層","銀箭","風牆","影分身","被動","大招"];
+  for (const w of mechs) {
+    const cls = (w === "大招") ? "hl-r" : "hl-mech";
+    const re = new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g");
+    s = s.replace(re, '<span class="hl ' + cls + '">' + w + '</span>');
+  }
+  return s;
+}
+
+function itemMeta(enName) {
+  if (!enName) return null;
+  if (ITEM_DB[enName]) return Object.assign({ key: enName }, ITEM_DB[enName]);
+  const keys = Object.keys(ITEM_DB);
+  const hit = keys.find(k => k.toLowerCase() === String(enName).toLowerCase());
+  if (hit) return Object.assign({ key: hit }, ITEM_DB[hit]);
+  return null;
+}
+
+function resolveItemKeys(raw) {
+  const s = String(raw || "");
+  const found = [];
+  const keys = Object.keys(ITEM_DB).sort((a, b) => b.length - a.length);
+  let rest = s;
+  for (const k of keys) {
+    const idx = rest.toLowerCase().indexOf(k.toLowerCase());
+    if (idx >= 0) {
+      found.push(k);
+      rest = rest.slice(0, idx) + " ".repeat(k.length) + rest.slice(idx + k.length);
+    }
+  }
+  if (/\bMaw\b/i.test(s) && found.indexOf("Maw of Malmortius") < 0) found.push("Maw of Malmortius");
+  if (/Liandry/i.test(s) && !found.some(x => /Liandry/i.test(x))) found.push("Liandry's Torment");
+  return found;
+}
+
+function itemCardHtml(enName, opts) {
+  opts = opts || {};
+  const meta = itemMeta(enName);
+  const ord = opts.ord != null ? ('<div class="ord">' + opts.ord + '</div>') : "";
+  const mini = opts.mini ? " mini-card" : "";
+  if (!meta) {
+    const label = escHtml(enName);
+    const initials = escHtml(String(enName).replace(/[^A-Za-z0-9\u4e00-\u9fff]/g, " ").trim().split(/\s+/).slice(0, 2).map(function(w){ return w[0] || ""; }).join("").toUpperCase() || "?");
+    return '<div class="item-card' + mini + '">' + ord + '<div class="item-icon-wrap"><span class="item-icon-fallback">' + initials + '</span></div><div class="item-names"><span class="zh">' + label + '</span><span class="en">（未入官方圖示庫）</span></div></div>';
+  }
+  const zh = meta.zh ? escHtml(meta.zh) : escHtml(meta.en);
+  const en = escHtml(meta.en);
+  const warn = (meta.zhUnverified || !meta.zh)
+    ? '<span class="warn">中文名未核實官方譯</span>'
+    : (meta.noIcon ? '<span class="warn">暫無已驗證圖示</span>' : "");
+  var icon;
+  if (meta.icon) {
+    const fb = escHtml((meta.zh || meta.en).slice(0, 2));
+    icon = '<img src="' + escHtml(meta.icon) + '" alt="' + zh + '" loading="lazy" onerror="this.style.display=\'none\';var f=this.parentNode.querySelector(\'.item-icon-fallback\'); if(f) f.style.display=\'grid\';"/><span class="item-icon-fallback" style="display:none">' + fb + '</span>';
+  } else {
+    const fb = escHtml((meta.zh || meta.en).slice(0, 2));
+    icon = '<span class="item-icon-fallback">' + fb + '</span>';
+  }
+  const zhLine = meta.zh ? zh : en;
+  return '<div class="item-card' + mini + '">' + ord + '<div class="item-icon-wrap">' + icon + '</div><div class="item-names"><span class="zh">' + zhLine + '</span><span class="en">' + en + '</span>' + warn + '</div></div>';
+}
+
+
+function matchRow(x, kind) {
+  const cc = byId[x.id];
+  if (!cc) return "";
+  const bad = kind === "hard";
+  return `<div class="counter-item${bad ? " bad" : ""}" data-jump="${escHtml(x.id)}">
+      <div class="row-main">${avatar(cc, "sm")}<div><div class="name">${escHtml(cc.zh)} <span style="color:var(--muted);font-weight:600">/ ${escHtml(cc.en)}</span></div>
+      <div class="why">${hl(x.note || "")}${x.src ? ` · ${escHtml(x.src)}` : ""}${cc.mech === "高" || cc.mech === "中–高" ? " · ⚠ 操作偏高" : ""}${cc.lowMech ? " · 低操作" : ""}</div></div></div>
+      <span class="mark">${bad ? "難打" : "好打"}</span>
+    </div>`;
+}
+
+function renderDetail(id) {
+  const el = document.getElementById("detail");
+  const jump = document.getElementById("jump-detail");
+  const c = byId[id];
+  if (!c) {
+    el.className = "detail empty";
+    el.innerHTML = "撳一個英雄打開詳細資料，再撳同一隻就收返。打開後可睇<strong>弱點</strong>、<strong>好打邊隻</strong>、<strong>難打邊隻</strong>、<strong>攻略</strong>、<strong>出裝</strong>同<strong>專克裝</strong>。";
+    if (jump) jump.classList.remove("show");
+    return;
+  }
+  el.className = "detail";
+  if (jump) jump.classList.add("show");
+  const sheet = SHEETS[id] || { favours: [], struggles: [], guide: c.tips || "", thin: true, note: "" };
+  const g = garenVerdict(id);
+  const suggests = SUGGEST[id] || [];
+  const laneNote = c.laneNote ? `<p class="note-disagree">${hl(c.laneNote)}</p>` : "";
+  const sheetNote = sheet.note ? `<p class="note-disagree">${hl(sheet.note)}</p>` : "";
+  const b = sheet.build || null;
+  const vs = sheet.vsItems || null;
+  const buildThin = !!(b && b.thin);
+  const thinNote = (sheet.thin || buildThin) ? `<p class="note-disagree">呢隻嘅 Baron 對線／出裝樣本偏薄或部分來源唔齊——下面只列有根據嘅，唔會估贏率或發明道具。</p>` : "";
+
+  const weakHtml = (c.weak && c.weak.length)
+    ? `<ul class="weak-list">${c.weak.map(w => `<li>${hl(w)}</li>`).join("")}</ul>`
+    : `<div class="empty-inline">暫時未整理到獨立弱點條目。</div>`;
+
+  const favHtml = (sheet.favours && sheet.favours.length)
+    ? `<div class="counter-list">${sheet.favours.map(x => matchRow(x, "fav")).join("")}</div>`
+    : `<div class="empty-inline">池內好打對線樣本不足／未入榜。唔會虛構名單。${sheet.thin ? "（已標資料薄）" : ""}</div>`;
+
+  const hardHtml = (sheet.struggles && sheet.struggles.length)
+    ? `<div class="counter-list">${sheet.struggles.map(x => matchRow(x, "hard")).join("")}</div>`
+    : `<div class="empty-inline">池內難打對線樣本不足。唔會虛構名單。</div>`;
+
+  let buildHtml;
+  if (b && b.core && b.core.length) {
+    const cards = b.core.map((name, i) => itemCardHtml(name, { ord: i + 1 })).join("");
+    const situ = b.situ ? `<p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;line-height:1.45">${hl(b.situ)}</p>` : "";
+    const thinTag = b.thin ? `<span class="badge even">Baron 出裝薄</span> ` : "";
+    buildHtml = `${thinTag}<div class="item-row">${cards}</div>${situ}<p class="build-meta">${escHtml(b.lane || "Baron")} 核心 · ${escHtml(b.src || "")}${b.srcFull ? ` · ${escHtml(b.srcFull)}` : ""} · 圖示 Data Dragon 16.23.1（已核 HTTP 200）</p>`;
+  } else {
+    buildHtml = `<div class="empty-inline">暫時未有可靠 Baron 出裝來源；唔會發明道具。</div>`;
+  }
+
+  let vsHtml;
+  if (vs && vs.items && vs.items.length) {
+    const rows = vs.items.map(it => {
+      const keys = resolveItemKeys(it.name);
+      let icons;
+      if (keys.length) {
+        icons = keys.map(k => itemCardHtml(k, { mini: true })).join("");
+      } else {
+        icons = `<div class="item-card mini-card"><div class="item-icon-wrap"><span class="item-icon-fallback">筆記</span></div><div class="item-names"><span class="zh">${escHtml(it.name)}</span><span class="en">非道具／節奏提示</span></div></div>`;
+      }
+      return `<div class="vs-item"><div class="vs-icons">${icons}</div><div class="vs-why">${hl(it.why || "")}</div></div>`;
+    }).join("");
+    const note = vs.note ? `<p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;line-height:1.45">${hl(vs.note)}</p>` : "";
+    vsHtml = `${rows}${note}<p class="build-meta">${escHtml(vs.src || "")}${vs.srcFull ? ` · ${escHtml(vs.srcFull)}` : ""}</p>`;
+  } else {
+    vsHtml = `<div class="empty-inline">暫時未整理到專克裝。</div>`;
+  }
+
+  let garenCall = "";
+  if (id !== "garen" && g) {
+    const isWarn = /警告|難/.test(g.ease);
+    const isGood = /好消息|輕鬆/.test(g.ease);
+    const cls = isWarn ? "warn" : (isGood ? "ok" : "");
+    const title = isWarn ? "⚠ 你用蓋倫打佢：1v1 偏難——優先保經濟／推線" : (isGood ? "✓ 你用蓋倫打佢：可以當舒服答案" : "你用蓋倫打佢：均勢或視情況");
+    garenCall = `<div class="callout ${cls}"><div class="title">${title}</div>${hl(g.why)}${g.wr && g.wr !== "—" ? `（標示：${escHtml(g.wr)}）` : ""} <span style="color:var(--muted)">· ${escHtml(g.src || "")}</span></div>`;
+  } else if (id === "garen") {
+    garenCall = `<div class="callout ok"><div class="title">★ 蓋倫係低操作預設主力</div>${hl("短換血、可推塔、操作低。對線詳情亦可以去「蓋倫對線表」頁。")}</div>`;
+  }
+
+  let pickHtml = "";
+  if (suggests.length) {
+    pickHtml = `<div class="section picksec"><h3><span class="dot"></span>建議你用邊隻打佢</h3><div class="counter-list">` +
+      suggests.map(s => {
+        const cc = byId[s.id];
+        if (!cc) return "";
+        const isG = s.id === "garen";
+        return `<div class="counter-item${isG ? " garen-easy" : ""}" data-jump="${escHtml(s.id)}">
+          <div class="row-main">${avatar(cc, "sm")}<div><div class="name">${escHtml(cc.zh)} / ${escHtml(cc.en)}${isG ? " ★你主力" : ""}</div>
+          <div class="why">${hl(s.why || "")}${s.mechWarn ? " · 標咗操作高，可跳過" : ""}${cc.push ? " · 可推塔" : ""}</div></div></div>
+          <span class="mark">${s.mechWarn ? "操作高" : (isG ? "蓋倫" : "建議")}</span>
+        </div>`;
+      }).join("") + `</div></div>`;
+  }
+
+  el.innerHTML = `
+    <div class="detail-head">${avatar(c, "lg")}<div>
+    <h2>${escHtml(c.zh)} <span style="font-weight:600;color:var(--muted);font-size:0.92rem">/ ${escHtml(c.en)}</span></h2>
+    <div class="sub">${escHtml(c.role)} · 操作需求：${escHtml(c.mech)}${c.push ? " · 可推塔／分帶" : ""}</div>
+    </div>
+    <button type="button" class="detail-close" id="detail-close" aria-label="收起詳細資料">收起</button></div>
+    <div class="badge-row">
+      ${c.lowMech ? '<span class="badge low">低操作</span>' : '<span class="badge info">常見上路</span>'}
+      ${c.id === "garen" ? '<span class="badge good">你主力</span>' : ""}
+      ${(sheet.thin || buildThin) ? '<span class="badge even">資料薄</span>' : ""}
+    </div>
+    ${laneNote}${sheetNote}${thinNote}
+
+    <div class="section weaksec">
+      <h3><span class="dot"></span>弱點</h3>
+      ${weakHtml}
+      ${c.tips ? `<p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted)">${hl(c.tips)}</p>` : ""}
+    </div>
+
+    <div class="section fav">
+      <h3><span class="dot"></span>好打邊隻</h3>
+      ${favHtml}
+    </div>
+
+    <div class="section hardsec">
+      <h3><span class="dot"></span>難打邊隻</h3>
+      ${hardHtml}
+    </div>
+
+    <div class="section guidesec">
+      <h3><span class="dot"></span>攻略</h3>
+      <div class="guide-box">${hl(sheet.guide || c.tips || "")}</div>
+    </div>
+
+    <div class="section buildsec">
+      <h3><span class="dot"></span>出裝</h3>
+      <p class="hint" style="margin-top:0">你用呢隻打 Baron 時嘅核心裝（Wild Rift 7.3g 來源）。圖示＋官方中／英名。</p>
+      ${buildHtml}
+    </div>
+
+    <div class="section vssec">
+      <h3><span class="dot"></span>專克裝</h3>
+      <p class="hint" style="margin-top:0">敵方係呢隻時，建議考慮嘅克制向道具（視你英雄定位揀）。有圖示嘅會顯示中英名。</p>
+      ${vsHtml}
+    </div>
+
+    ${garenCall}
+    ${pickHtml}
+    <p class="note-disagree">勝率／對線來自 WrTrueMeta、SeeMeta 等（每行有來源）。有分歧會寫明。手機撳完英雄可用「睇呢隻嘅弱點／攻略」跳去呢度。技能鍵同關鍵字會以色塊標出方便溫習。</p>
+  `;
+}
+
+function closeDetail() {
+  selectedId = null;
+  hoverId = null;
+  renderGrid();
+  renderDetail(null);
+}
+function showChamp(id, lock) {
+  if (!lock) {
+    hoverId = id;
+    renderGrid();
+    return;
+  }
+  if (selectedId === id) {
+    closeDetail();
+    return;
+  }
+  selectedId = id;
+  hoverId = null;
+  renderGrid();
+  renderDetail(id);
+  if (window.matchMedia && window.matchMedia("(max-width: 819px)").matches) {
+    const el = document.getElementById("detail");
+    if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
+  }
+}
+
+function renderGarenSheet() {
+  const root = document.getElementById("garen-sheet");
+  const rows = GAREN_MU.filter(m => garenFilter === "all" || m.diff === garenFilter);
+  const order = { hard: 0, even: 1, good: 2 };
+  rows.sort((a, b) => order[a.diff] - order[b.diff]);
+  root.innerHTML = rows.map(m => {
+    const c = byId[m.id];
+    if (!c) return "";
+    const badge = m.diff === "good" ? "good" : (m.diff === "hard" ? "hard" : "even");
+    const label = m.diff === "good" ? "好打" : (m.diff === "hard" ? "難打" : "均勢");
+    return `<div class="mu" data-mu="${escHtml(m.id)}">
+      <div class="mu-head">
+        ${avatar(c, "sm")}
+        <span class="vs">vs ${escHtml(c.zh)} / ${escHtml(c.en)}</span>
+        <span class="badge ${badge}">${label}</span>
+        <span class="badge info">${escHtml(m.wr)}</span>
+        ${m.disagree ? '<span class="badge even">來源分歧</span>' : ""}
+      </div>
+      <div class="mu-body">
+        <p><strong>點解：</strong>${hl(m.reason || "")}</p>
+        <p><strong>換血：</strong>${hl(m.trade || "")}</p>
+        <p><strong>兵線／推：</strong>${hl(m.wave || "")}</p>
+        <p><strong>落後時：</strong>${hl(m.behind || "")}</p>
+        <p style="color:var(--muted);font-size:0.8rem">記住：打唔過就推線食兵；塔金永遠喺度。</p>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+/* events */
+document.querySelectorAll(".tab").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+    btn.classList.add("active");
+    document.getElementById("panel-" + btn.dataset.tab).classList.add("active");
+  });
+});
+
+document.getElementById("search").addEventListener("input", () => renderGrid());
+document.getElementById("filter-low").addEventListener("click", () => {
+  lowMechOnly = true;
+  document.getElementById("filter-low").classList.add("on");
+  document.getElementById("filter-all").classList.remove("on");
+  renderGrid();
+});
+document.getElementById("filter-all").addEventListener("click", () => {
+  lowMechOnly = false;
+  document.getElementById("filter-all").classList.add("on");
+  document.getElementById("filter-low").classList.remove("on");
+  renderGrid();
+});
+
+const grid = document.getElementById("champ-grid");
+grid.addEventListener("click", e => {
+  const card = e.target.closest(".card");
+  if (!card) return;
+  showChamp(card.dataset.id, true);
+});
+grid.addEventListener("keydown", e => {
+  if (e.key !== "Enter" && e.key !== " ") return;
+  const card = e.target.closest(".card");
+  if (!card) return;
+  e.preventDefault();
+  showChamp(card.dataset.id, true);
+});
+
+document.getElementById("detail").addEventListener("click", e => {
+  if (e.target.closest("#detail-close")) {
+    closeDetail();
+    return;
+  }
+  const item = e.target.closest("[data-jump]");
+  if (!item) return;
+  const id = item.getAttribute("data-jump");
+  lowMechOnly = false;
+  document.getElementById("filter-all").classList.add("on");
+  document.getElementById("filter-low").classList.remove("on");
+  if (selectedId === id) {
+    renderGrid();
+    renderDetail(id);
+    return;
+  }
+  showChamp(id, true);
+});
+
+document.querySelectorAll("[data-gfilter]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-gfilter]").forEach(b => b.classList.remove("on"));
+    btn.classList.add("on");
+    garenFilter = btn.dataset.gfilter;
+    renderGarenSheet();
+  });
+});
+
+document.getElementById("garen-sheet").addEventListener("click", e => {
+  const mu = e.target.closest(".mu");
+  if (!mu) return;
+  mu.classList.toggle("open");
+});
+
+const jumpBtn = document.getElementById("jump-detail");
+if (jumpBtn) {
+  jumpBtn.addEventListener("click", () => {
+    const el = document.getElementById("detail");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+}
+renderGrid();
+renderGarenSheet();
+</script>
+</body>
+</html>
