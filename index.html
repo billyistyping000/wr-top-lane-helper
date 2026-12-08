@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="referrer" content="no-referrer">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>WR 上路助手 · 蓋倫優先</title>
+<title>WR 上路助手</title>
 <style>
 :root {
   --bg: #0f1419;
@@ -18,7 +18,6 @@
   --even: #fbbf24;
   --hard: #f87171;
   --low: #a78bfa;
-  --garen: #60a5fa;
   --radius: 12px;
   --tap: 44px;
   --font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
@@ -260,24 +259,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
   background: rgba(52,211,153,.15); color: var(--good);
 }
 .counter-item.bad .mark { background: rgba(248,113,113,.18); color: var(--hard); }
-.counter-item.garen-easy {
-  border-color: rgba(96,165,250,.5); background: rgba(96,165,250,.12);
-}
-.counter-item.garen-hard {
-  border-color: rgba(248,113,113,.45); background: rgba(248,113,113,.1);
-}
-.counter-item.garen-easy .mark { background: rgba(96,165,250,.25); color: #bfdbfe; }
-.counter-item.garen-hard .mark { background: rgba(248,113,113,.2); color: #fecaca; }
-
-.callout {
-  margin-top: 12px; padding: 12px; border-radius: 10px;
-  border-left: 4px solid var(--garen); background: rgba(96,165,250,.1);
-  font-size: 0.92rem; line-height: 1.5;
-}
-.callout.warn { border-left-color: var(--hard); background: rgba(248,113,113,.1); }
-.callout.ok { border-left-color: var(--good); background: rgba(52,211,153,.1); }
-.callout .title { font-weight: 800; margin-bottom: 4px; }
-
 .hint { font-size: 0.82rem; color: var(--muted); margin: 0 0 10px; line-height: 1.45; }
 .mobile-jump {
   display: none; margin: 8px 0 0; width: 100%; min-height: 44px;
@@ -304,18 +285,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
   padding: 8px 10px; background: rgba(15,23,42,.35); border-radius: 8px;
 }
 
-.garen-sheet .mu {
-  border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-  background: var(--surface); margin-bottom: 8px; cursor: pointer;
-}
-.garen-sheet .mu:hover { border-color: var(--accent); }
-.garen-sheet .mu-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-.garen-sheet .mu-head .vs { font-weight: 700; }
-.garen-sheet .mu-body { display: none; margin-top: 10px; font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
-.garen-sheet .mu.open .mu-body { display: block; color: var(--text); }
-.garen-sheet .mu-body p { margin: 0 0 8px; }
-.filters-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-
 .footer-note {
   margin-top: 16px; font-size: 0.75rem; color: var(--muted); line-height: 1.4;
 }
@@ -329,18 +298,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
   font-size: 0.8rem; color: var(--even); margin-top: 8px; line-height: 1.4;
 }
 
-.garen-sheet .mu {
-  border: 1px solid var(--border); border-radius: 10px; padding: 12px;
-  background: var(--surface); margin-bottom: 8px; cursor: pointer;
-}
-.garen-sheet .mu:hover { border-color: var(--accent); }
-.garen-sheet .mu-head { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
-.garen-sheet .mu-head .vs { font-weight: 700; }
-.garen-sheet .mu-body { display: none; margin-top: 10px; font-size: 0.88rem; line-height: 1.45; color: var(--muted); }
-.garen-sheet .mu.open .mu-body { display: block; color: var(--text); }
-.garen-sheet .mu-body p { margin: 0 0 8px; }
-.filters-inline { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
-
 .footer-note {
   margin-top: 16px; font-size: 0.75rem; color: var(--muted); line-height: 1.4;
 }
@@ -352,23 +309,22 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
     <h1>WR 上路助手</h1>
     <div class="meta">
       <strong>Patch 7.3g</strong> · 資料再核：2026-12-06（香港時間）· 示範版<br>
-      優先低操作、可推塔（蓋倫優先）
+      上路英雄資料；揀咗邊隻就睇嗰隻
     </div>
   </header>
 
   <div class="tabs" role="tablist">
     <button type="button" class="tab active" data-tab="today" role="tab">今日點揀</button>
-    <button type="button" class="tab" data-tab="garen" role="tab">蓋倫對線表</button>
     <button type="button" class="tab" data-tab="econ" role="tab">經濟提醒</button>
   </div>
 
   <!-- TODAY PICK -->
   <section id="panel-today" class="panel active" role="tabpanel">
-    <p class="hint">撳頭像打開詳細資料，再撳同一隻就收返；換另一隻會改睇嗰隻。右邊（手機喺下面）會出：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝，同「建議你用邊隻打佢」。預設「低操作」收起高操作——撳「全部上路」或搜尋就睇到。</p>
+    <p class="hint">撳頭像打開詳細資料，再撳同一隻就收返；換另一隻會改睇嗰隻。右邊（手機喺下面）會出：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝，同「建議你用邊隻打佢」。預設顯示全部上路——可撳「低操作」收窄。</p>
     <div class="search-row">
       <input type="search" id="search" placeholder="搜尋（中／英，例如 杰西、劫、雷玟）…" autocomplete="off" enterkeyhint="search">
-      <button type="button" class="chip on" id="filter-low" title="只顯示低操作／易推塔">低操作</button>
-      <button type="button" class="chip" id="filter-all">全部上路</button>
+      <button type="button" class="chip" id="filter-low" title="只顯示低操作／易推塔">低操作</button>
+      <button type="button" class="chip on" id="filter-all">全部上路</button>
     </div>
     <div class="layout">
       <div>
@@ -383,18 +339,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
     </div>
   </section>
 
-  <!-- GAREN MATCHUPS -->
-  <section id="panel-garen" class="panel" role="tabpanel">
-    <p class="hint">蓋倫 vs 常見上路。難度主要跟 WrTrueMeta 中國 Legendary 對線勝率 + wildriftguides／TheNexus 指南共識。數字係<strong>蓋倫對該英雄嘅勝率</strong>（愈低愈難）。</p>
-    <div class="filters-inline">
-      <button type="button" class="chip on" data-gfilter="all">全部</button>
-      <button type="button" class="chip" data-gfilter="good">蓋倫好打</button>
-      <button type="button" class="chip" data-gfilter="even">均勢</button>
-      <button type="button" class="chip" data-gfilter="hard">蓋倫難打</button>
-    </div>
-    <div class="garen-sheet" id="garen-sheet"></div>
-  </section>
-
   <!-- ECONOMY -->
   <section id="panel-econ" class="panel" role="tabpanel">
     <p class="hint">對線前望一眼經濟；輸線都記住推線食兵。</p>
@@ -403,7 +347,7 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
         5 分鐘 ~40 CS · 10 分鐘 ~80–90 CS · 15 分鐘 ~120+ CS。<br>
         低過呢啲就要問：係咪打得太多、回城太耐、定係漏兵？
       </div>
-      <div class="econ-card"><strong>蓋倫節奏（來源：wildriftguides 玩法）</strong><br>
+      <div class="econ-card"><strong>短換推塔型節奏（來源：wildriftguides 蓋倫玩法，可套同類）</strong><br>
         短換血 → 靠被動回血 → 再換。唔好硬拖長 1v1。<br>
         贏線／均勢：清完線先幫手或推塔（Demolish 符文）。輸線：保經驗，清線就走，唔追。
       </div>
@@ -586,216 +530,6 @@ const CHAMPS = [
 /* countersInto[enemyId] = list of { id, ease:"輕鬆"|"尚可", why, src }
    Baron-lane focused. Win% = enemy's WR in matchup from WrTrueMeta (lower = better counter).
    Garen entries use Garen's own WR from WrTrueMeta Garen page. */
-const COUNTERS_INTO = {
-  garen: [
-    { id:"shen", ease:"輕鬆", why:"WrTrueMeta：蓋倫勝率 44.1%（對線樣本中最低之一）", wr:"44.1%", src:"WrTrueMeta" },
-    { id:"camille", ease:"輕鬆", why:"真傷＋牆鉤脫離；指南同勝率都唱衰蓋倫（44.5%）", wr:"44.5%", src:"WrTrueMeta+guides" },
-    { id:"gnar", ease:"輕鬆", why:"蓋倫勝率 46.1%；遠近切換風箏", wr:"46.1%", src:"WrTrueMeta" },
-    { id:"vayne", ease:"輕鬆", why:"翻滾＋譴責斷接近；銀箭破甲血（47.5%）", wr:"47.5%", src:"WrTrueMeta+guides" },
-    { id:"volibear", ease:"尚可", why:"蓋倫 47.6%", wr:"47.6%", src:"WrTrueMeta" },
-    { id:"sett", ease:"尚可", why:"蓋倫 47.9%", wr:"47.9%", src:"WrTrueMeta" },
-    { id:"darius", ease:"尚可", why:"指南共識：流血關被動＋勾回；WrTrueMeta 蓋倫頁未入 Top 對線榜（樣本／接近 50%）", wr:"—", src:"guides" }
-  ],
-  darius: [
-    { id:"sion", ease:"輕鬆", why:"達瑞斯勝率 43.5%", wr:"43.5%", src:"WrTrueMeta" },
-    { id:"kennen", ease:"輕鬆", why:"達瑞斯 44.9%；遠程戳", wr:"44.9%", src:"WrTrueMeta" },
-    { id:"fiora", ease:"輕鬆", why:"達瑞斯 45.1%", wr:"45.1%", src:"WrTrueMeta" },
-    { id:"gnar", ease:"輕鬆", why:"達瑞斯 45.3%", wr:"45.3%", src:"WrTrueMeta" },
-    { id:"camille", ease:"輕鬆", why:"達瑞斯 46.2%", wr:"46.2%", src:"WrTrueMeta" },
-    { id:"malphite", ease:"輕鬆", why:"達瑞斯 46.2%；疊甲", wr:"46.2%", src:"WrTrueMeta" },
-    { id:"jax", ease:"尚可", why:"達瑞斯 47.6%", wr:"47.6%", src:"WrTrueMeta" },
-    { id:"garen", ease:"警告", why:"指南：達瑞斯剋蓋倫（流血關被動）。統計頁未列明顯劣勢——當難打處理", wr:"—", src:"guides" }
-  ],
-  mordekaiser: [
-    { id:"riven", ease:"輕鬆", why:"魔凱勝率 41.9%", wr:"41.9%", src:"WrTrueMeta" },
-    { id:"ambessa", ease:"輕鬆", why:"魔凱 42.5%", wr:"42.5%", src:"WrTrueMeta" },
-    { id:"yone", ease:"輕鬆", why:"魔凱 44.1%", wr:"44.1%", src:"WrTrueMeta" },
-    { id:"irelia", ease:"尚可", why:"魔凱 45.8%（高操作）", wr:"45.8%", src:"WrTrueMeta" },
-    { id:"urgot", ease:"尚可", why:"魔凱 46.4%", wr:"46.4%", src:"WrTrueMeta" },
-    { id:"chogath", ease:"尚可", why:"魔凱 47.6%", wr:"47.6%", src:"WrTrueMeta" },
-    { id:"camille", ease:"尚可", why:"魔凱 47.6%", wr:"47.6%", src:"WrTrueMeta" },
-    { id:"darius", ease:"尚可", why:"魔凱 47.7%", wr:"47.7%", src:"WrTrueMeta" },
-    { id:"garen", ease:"警告", why:"魔凱對蓋倫勝率約 52%（即蓋倫約 48%）——偏難，出魔抗", wr:"~48%", src:"WrTrueMeta" }
-  ],
-  sett: [
-    { id:"ksante", ease:"輕鬆", why:"賽特勝率 40.6%", wr:"40.6%", src:"WrTrueMeta" },
-    { id:"gwen", ease:"輕鬆", why:"賽特 43.3%", wr:"43.3%", src:"WrTrueMeta" },
-    { id:"chogath", ease:"輕鬆", why:"賽特 43.5%", wr:"43.5%", src:"WrTrueMeta" },
-    { id:"shen", ease:"輕鬆", why:"賽特 43.6%", wr:"43.6%", src:"WrTrueMeta" },
-    { id:"mundo", ease:"輕鬆", why:"賽特 44.7%", wr:"44.7%", src:"WrTrueMeta" },
-    { id:"darius", ease:"尚可", why:"賽特 46.8%", wr:"46.8%", src:"WrTrueMeta" },
-    { id:"fiora", ease:"尚可", why:"賽特 47.8%（高操作）", wr:"47.8%", src:"WrTrueMeta" },
-    { id:"garen", ease:"警告", why:"賽特對蓋倫約 52.1%——蓋倫偏劣勢，躲 W 真傷心", wr:"~48%", src:"WrTrueMeta" }
-  ],
-  malphite: [
-    { id:"renekton", ease:"輕鬆", why:"墨菲特勝率 47.5%（Baron）", wr:"47.5%", src:"WrTrueMeta" },
-    { id:"ksante", ease:"尚可", why:"墨菲特 47.5%", wr:"47.5%", src:"WrTrueMeta" },
-    { id:"riven", ease:"尚可", why:"墨菲特 48.4%", wr:"48.4%", src:"WrTrueMeta" },
-    { id:"mordekaiser", ease:"尚可", why:"墨菲特 49.0%", wr:"49.0%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"SeeMeta：蓋倫對墨菲特好過期望；指南亦列蓋倫可打坦克沉默流", wr:"優於期望", src:"SeeMeta+guides" }
-  ],
-  ksante: [
-    { id:"teemo", ease:"輕鬆", why:"卡桑帝勝率 42.9%", wr:"42.9%", src:"WrTrueMeta" },
-    { id:"riven", ease:"輕鬆", why:"卡桑帝 45.5%（高操作）", wr:"45.5%", src:"WrTrueMeta" },
-    { id:"shen", ease:"尚可", why:"卡桑帝 47.3%", wr:"47.3%", src:"WrTrueMeta" },
-    { id:"ornn", ease:"尚可", why:"卡桑帝 48.7%", wr:"48.7%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"卡桑帝對蓋倫 48.9% → 蓋倫約 51%＋；沉默斷連招（指南亦看好）", wr:"~51%", src:"WrTrueMeta+guides" }
-  ],
-  jax: [
-    { id:"gnar", ease:"輕鬆", why:"賈克斯勝率 36.5%", wr:"36.5%", src:"WrTrueMeta" },
-    { id:"ambessa", ease:"輕鬆", why:"賈克斯 39.9%", wr:"39.9%", src:"WrTrueMeta" },
-    { id:"rumble", ease:"輕鬆", why:"賈克斯 42.5%", wr:"42.5%", src:"WrTrueMeta" },
-    { id:"teemo", ease:"輕鬆", why:"賈克斯 43.1%", wr:"43.1%", src:"WrTrueMeta" },
-    { id:"ksante", ease:"尚可", why:"賈克斯 44.2%", wr:"44.2%", src:"WrTrueMeta" },
-    { id:"camille", ease:"尚可", why:"賈克斯 46.4%", wr:"46.4%", src:"WrTrueMeta" },
-    { id:"malphite", ease:"尚可", why:"賈克斯 47.1%", wr:"47.1%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"蓋倫對賈克斯約 51%；沉默趕喺 Counter Strike 之前（指南）", wr:"~51%", src:"WrTrueMeta+guides" }
-  ],
-  nasus: [
-    { id:"teemo", ease:"輕鬆", why:"納瑟斯勝率 40.8%", wr:"40.8%", src:"WrTrueMeta" },
-    { id:"jax", ease:"輕鬆", why:"納瑟斯 41.0%", wr:"41.0%", src:"WrTrueMeta" },
-    { id:"malphite", ease:"輕鬆", why:"納瑟斯 42.4%", wr:"42.4%", src:"WrTrueMeta" },
-    { id:"mundo", ease:"輕鬆", why:"納瑟斯 43.0%", wr:"43.0%", src:"WrTrueMeta" },
-    { id:"gwen", ease:"輕鬆", why:"納瑟斯 43.1%", wr:"43.1%", src:"WrTrueMeta" },
-    { id:"mordekaiser", ease:"輕鬆", why:"納瑟斯 38.9%", wr:"38.9%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"納瑟斯對蓋倫 46.2% → 蓋倫約 53.8%；前期好壓", wr:"~53.8%", src:"WrTrueMeta" }
-  ],
-  fiora: [
-    { id:"garen", ease:"警告", why:"指南：Riposte 擋沉默＋破綻真傷。WrTrueMeta 蓋倫反而 51.6%——數據同指南有分歧，當操作要求高／危險", wr:"51.6%*", src:"分歧" },
-    { id:"malphite", ease:"尚可", why:"疊甲＋大招；菲歐拉對墨菲特 52.3%（墨菲特方優勢）", note:"見 Malphite 頁", src:"WrTrueMeta" }
-  ],
-  camille: [
-    { id:"garen", ease:"警告", why:"蓋倫勝率 44.5%——難打；真傷＋牆脫離", wr:"44.5%", src:"WrTrueMeta+guides" }
-  ],
-  vayne: [
-    { id:"garen", ease:"警告", why:"蓋倫 47.5%；翻滾譴責風箏。靠兵線近塔，唔開闊追", wr:"47.5%", src:"WrTrueMeta+guides" }
-  ],
-  shen: [
-    { id:"garen", ease:"警告", why:"蓋倫 44.1%——統計上最難受對線之一", wr:"44.1%", src:"WrTrueMeta" }
-  ],
-  teemo: [
-    { id:"garen", ease:"尚可", why:"蓋倫約 51%；要掃菇同閃進窗，唔好被磨死", wr:"~51%", src:"WrTrueMeta" }
-  ],
-  aatrox: [
-    { id:"malphite", ease:"輕鬆", why:"厄薩斯勝率 45.9%", wr:"45.9%", src:"WrTrueMeta" },
-    { id:"gnar", ease:"尚可", why:"厄薩斯 47.4%", wr:"47.4%", src:"WrTrueMeta" },
-    { id:"ornn", ease:"尚可", why:"厄薩斯 47.3%", wr:"47.3%", src:"WrTrueMeta" },
-    { id:"garen", ease:"均勢偏慎", why:"樣本未喺蓋倫頁突出；打法：躲甜區＋重傷。建議短換", wr:"—", src:"質性" }
-  ],
-  kayle: [
-    { id:"garen", ease:"警告／分歧", why:"指南：遠程發育剋蓋倫。WrTrueMeta 蓋倫 53.5% 反而好——可能係因為有人早期殺穿。實戰：前中期要敢壓，後期唔單挑", wr:"53.5%*", src:"分歧" }
-  ],
-  riven: [
-    { id:"garen", ease:"好消息", why:"蓋倫 56.1%；沉默斷連段", wr:"56.1%", src:"WrTrueMeta" }
-  ],
-  irelia: [
-    { id:"garen", ease:"好消息", why:"蓋倫 55.9%；沉默斷重置", wr:"55.9%", src:"WrTrueMeta+guides" }
-  ],
-  gwen: [
-    { id:"garen", ease:"好消息", why:"蓋倫 53.8%", wr:"53.8%", src:"WrTrueMeta" }
-  ],
-  yone: [
-    { id:"garen", ease:"好消息", why:"蓋倫 53.6%", wr:"53.6%", src:"WrTrueMeta" }
-  ],
-  sion: [
-    { id:"garen", ease:"好消息", why:"蓋倫 55.6%", wr:"55.6%", src:"WrTrueMeta" }
-  ],
-  mundo: [
-    { id:"garen", ease:"尚可", why:"蓋倫 51.8%；記得出重傷", wr:"51.8%", src:"WrTrueMeta" }
-  ],
-  volibear: [
-    { id:"garen", ease:"警告", why:"蓋倫 47.6%——偏難", wr:"47.6%", src:"WrTrueMeta" }
-  ],
-  gnar: [
-    { id:"garen", ease:"警告", why:"蓋倫 46.1%——偏難；被風箏", wr:"46.1%", src:"WrTrueMeta" }
-  ],
-  urgot: [
-    { id:"garen", ease:"警告", why:"蓋倫 49.0%——略劣勢", wr:"49.0%", src:"WrTrueMeta" }
-  ],
-  kennen: [
-    { id:"garen", ease:"警告", why:"蓋倫 48.0%——遠程電；魔抗＋等大", wr:"48.0%", src:"WrTrueMeta" }
-  ],
-  wukong: [
-    { id:"garen", ease:"尚可", why:"蓋倫 51.8%", wr:"51.8%", src:"WrTrueMeta" }
-  ],
-  renekton: [
-    { id:"garen", ease:"均勢", why:"SeeMeta 曾列蓋倫對雷尼克頓好過期望；仍要睇怒氣短換", wr:"—", src:"SeeMeta" }
-  ],
-  chogath: [
-    { id:"garen", ease:"均勢", why:"雙方都偏坦；蓋倫靠沉默短換同推線", wr:"—", src:"質性" }
-  ],
-  ornn: [
-    { id:"garen", ease:"均勢偏可", why:"坦克線；蓋倫可推換地圖", wr:"—", src:"質性" }
-  ],
-  rumble: [
-    { id:"garen", ease:"警告", why:"SeeMeta 列為難打之一；遠程熱力消耗", wr:"—", src:"SeeMeta" }
-  ],
-  ambessa: [
-    { id:"garen", ease:"資料薄", why:"較新英雄，對線樣本少；保守當中上操作對線", wr:"—", src:"—" }
-  ],
-  poppy: [
-    { id:"garen", ease:"好消息", why:"TheNexus：蓋倫被列為波比困難對線（即蓋倫方舒服）", wr:"—", src:"TheNexus" }
-  ],
-  jayce: [
-    { id:"renekton", ease:"輕鬆", why:"SeeMeta（Dec 3／4）：杰西對雷尼克頓 44.2%（低於期望 49.7%）——當日最難受之一", wr:"44.2%", src:"SeeMeta" },
-    { id:"sett", ease:"輕鬆", why:"SeeMeta：杰西對賽特 45.0%（期望 48.0%）", wr:"45.0%", src:"SeeMeta" },
-    { id:"malphite", ease:"輕鬆", why:"SeeMeta 45.4%；WrTrueMeta 杰西 45.5%（Baron）", wr:"45.4–45.5%", src:"SeeMeta+WrTrueMeta" },
-    { id:"sion", ease:"輕鬆", why:"WrTrueMeta：杰西勝率 41.6%（Baron）", wr:"41.6%", src:"WrTrueMeta" },
-    { id:"darius", ease:"尚可／分歧", why:"WrTrueMeta 杰西 42.7%（Baron，看好達瑞斯）；SeeMeta 反而列達瑞斯為杰西易打（50.3%）——來源唔一致", wr:"分歧", src:"分歧" },
-    { id:"irelia", ease:"輕鬆", why:"WrTrueMeta：杰西 41.5%（Baron；操作高）", wr:"41.5%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"SeeMeta 當日：杰西對蓋倫 44.7%（期望 47.6%），即蓋倫方佔優。蓋倫頁亦列杰西為易打（蓋倫 55.3%、期望 52.4%）。舊 snapshot 數字會郁，以 2026-12-03／04 呢組為準", wr:"蓋倫 ~55%／杰西 44.7%", src:"SeeMeta Dec 3/4" }
-  ],
-  zed: [
-    { id:"teemo", ease:"輕鬆", why:"WrTrueMeta：劫勝率 34.7%——注意係 Mid 樣本，唔係 Baron", wr:"34.7%", src:"WrTrueMeta Mid" },
-    { id:"kennen", ease:"輕鬆", why:"WrTrueMeta：劫 38.3%（Mid 樣本）", wr:"38.3%", src:"WrTrueMeta Mid" },
-    { id:"jayce", ease:"尚可", why:"WrTrueMeta：劫 44.4%（Mid 樣本；操作高）", wr:"44.4%", src:"WrTrueMeta Mid" },
-    { id:"darius", ease:"尚可", why:"WrTrueMeta：劫 48.8%（Jungle 樣本，唔係 Baron）", wr:"48.8%", src:"WrTrueMeta Jungle" },
-    { id:"garen", ease:"資料薄", why:"WrTrueMeta 蓋倫 Baron 對線榜（≥1%）冇列出劫。唔好當有官方上路勝率。質性：等影子交完先沉默，唔追分身，出甲", wr:"—", src:"無 Baron 對線%" }
-  ],
-  kalista: [
-    { id:"malphite", ease:"輕鬆", why:"WrTrueMeta：克黎思妲勝率 32.3%（Baron）", wr:"32.3%", src:"WrTrueMeta" },
-    { id:"sett", ease:"輕鬆", why:"克黎思妲 37.8%（Baron）", wr:"37.8%", src:"WrTrueMeta" },
-    { id:"nasus", ease:"輕鬆", why:"克黎思妲 35.3%（Baron）", wr:"35.3%", src:"WrTrueMeta" },
-    { id:"aatrox", ease:"輕鬆", why:"克黎思妲 36.4%（Baron）", wr:"36.4%", src:"WrTrueMeta" },
-    { id:"renekton", ease:"輕鬆", why:"克黎思妲 39.1%（Baron）", wr:"39.1%", src:"WrTrueMeta" },
-    { id:"jax", ease:"輕鬆", why:"克黎思妲 40.7%（Baron）", wr:"40.7%", src:"WrTrueMeta" },
-    { id:"garen", ease:"警告", why:"克黎思妲對蓋倫 55.7%（WrTrueMeta）→ 蓋倫約 44%；SeeMeta 亦列為蓋倫最難受之一（43.4%、期望 49.9%）", wr:"~44%", src:"WrTrueMeta+SeeMeta" }
-  ],
-  yasuo: [
-    { id:"mundo", ease:"輕鬆", why:"WrTrueMeta：犽宿勝率 30.9%（Baron）", wr:"30.9%", src:"WrTrueMeta" },
-    { id:"jax", ease:"輕鬆", why:"犽宿 34.4%（Baron；操作中）", wr:"34.4%", src:"WrTrueMeta" },
-    { id:"chogath", ease:"輕鬆", why:"犽宿 38.8%（Baron）", wr:"38.8%", src:"WrTrueMeta" },
-    { id:"sett", ease:"輕鬆", why:"犽宿 43.6%（Baron）", wr:"43.6%", src:"WrTrueMeta" },
-    { id:"mordekaiser", ease:"輕鬆", why:"犽宿 42.3%（Baron）", wr:"42.3%", src:"WrTrueMeta" },
-    { id:"jayce", ease:"輕鬆", why:"犽宿 30.8%（Baron）——統計極好但杰西操作高，可跳過", wr:"30.8%", src:"WrTrueMeta" },
-    { id:"garen", ease:"好消息", why:"犽宿對蓋倫 45.9% → 蓋倫約 54.1%；風牆擋唔到蓋倫", wr:"~54.1%", src:"WrTrueMeta+guides" }
-  ],
-  tryndamere: [
-    { id:"malphite", ease:"輕鬆", why:"WrTrueMeta：泰達米爾勝率 43.3%（Baron）", wr:"43.3%", src:"WrTrueMeta" },
-    { id:"mundo", ease:"輕鬆", why:"泰達米爾 42.9%（Baron）", wr:"42.9%", src:"WrTrueMeta" },
-    { id:"volibear", ease:"輕鬆", why:"泰達米爾 36.7%（Baron）", wr:"36.7%", src:"WrTrueMeta" },
-    { id:"darius", ease:"輕鬆", why:"泰達米爾 44.7%（Baron）", wr:"44.7%", src:"WrTrueMeta" },
-    { id:"mordekaiser", ease:"尚可", why:"泰達米爾 45.7%（Baron）", wr:"45.7%", src:"WrTrueMeta" },
-    { id:"garen", ease:"均勢偏慎", why:"WrTrueMeta：泰達米爾對蓋倫 47.5% → 蓋倫約 52.5%。SeeMeta 列蓋倫「差過期望」（53.3%、期望 55.5%）——仍過 50% 但唔好喺大招期間單挑", wr:"~52.5%*", src:"分歧／期望" }
-  ],
-  olaf: [
-    { id:"sett", ease:"輕鬆", why:"WrTrueMeta：歐拉夫勝率 39.7%（Baron）", wr:"39.7%", src:"WrTrueMeta" },
-    { id:"ornn", ease:"輕鬆", why:"歐拉夫 40.0%（Baron）", wr:"40.0%", src:"WrTrueMeta" },
-    { id:"teemo", ease:"輕鬆", why:"歐拉夫 45.5%（Baron）", wr:"45.5%", src:"WrTrueMeta" },
-    { id:"darius", ease:"輕鬆", why:"歐拉夫 44.2%（Baron）", wr:"44.2%", src:"WrTrueMeta" },
-    { id:"mordekaiser", ease:"尚可", why:"歐拉夫 47.2%（Baron）", wr:"47.2%", src:"WrTrueMeta" },
-    { id:"garen", ease:"警告", why:"歐拉夫對蓋倫 54.0% → 蓋倫約 46%。大招解控，短換小心", wr:"~46%", src:"WrTrueMeta" }
-  ],
-  sylas: [
-    { id:"ksante", ease:"輕鬆", why:"SeeMeta：賽勒斯對卡桑帝 40.3%（列最難受）。操作偏高", wr:"40.3%", src:"SeeMeta" },
-    { id:"sett", ease:"輕鬆", why:"SeeMeta：賽勒斯對賽特 42.8%", wr:"42.8%", src:"SeeMeta" },
-    { id:"garen", ease:"好消息", why:"SeeMeta：賽勒斯對蓋倫 44.1%——蓋倫方佔優。WrTrueMeta 賽勒斯對線頁曾取唔到，當 SeeMeta 單源", wr:"賽勒斯 44.1%", src:"SeeMeta（單源）" }
-  ],
-  smolder: [
-    { id:"garen", ease:"尚可", why:"WrTrueMeta：蓋倫約 52.3%（略優）。前期要壓，唔畀免費疊層", wr:"~52.3%", src:"WrTrueMeta" }
-  ],
-};
-
 /* Suggested picks for "今日點揀" when enemy locked — low-mech pool first */
 const SUGGEST = {
   garen: [
@@ -823,7 +557,7 @@ const SUGGEST = {
   malphite: [
     { id:"mordekaiser", why:"魔傷打甲坦", mechWarn:false },
     { id:"renekton", why:"線權", mechWarn:false },
-    { id:"garen", why:"你主力；沉默＋推塔都得", mechWarn:false }
+    { id:"garen", why:"低操作；沉默＋推塔都得", mechWarn:false }
   ],
   ksante: [
     { id:"teemo", why:"統計最佳反制之一；低操作遠程", mechWarn:false },
@@ -925,44 +659,6 @@ const SUGGEST = {
     { id:"malphite", why:"低操作開團（質性；pair 樣本薄）", mechWarn:false }
   ],
 };
-
-/* Garen matchup sheet */
-const GAREN_MU = [
-  { id:"shen", diff:"hard", wr:"44.1%", reason:"統計最難受之一。", trade:"少 1v1；清線等佢大招支援就推塔換地圖。", wave:"保持線權／慢推，慎一大就撞塔。", behind:"保經驗，完全唔打單。", disagree:false },
-  { id:"camille", diff:"hard", wr:"44.5%", reason:"真傷＋牆鉤脫離，指南同數據一致難。", trade:"只短換；牆邊唔開大。", wave:"近己塔，等鉤交完。", behind:"出甲，靠清線跟節拍。", disagree:false },
-  { id:"gnar", diff:"hard", wr:"46.1%", reason:"風箏。", trade:"小吶兒被風箏就唔追；大吶兒先睇擊飛。", wave:"用 Q 接近短換即走。", behind:"魔抗／甲視情況，推線為主。", disagree:false },
-  { id:"vayne", diff:"hard", wr:"47.5%", reason:"位移＋銀箭破坦。", trade:"開闊地唔追；譴責／翻滾交完先接近。", wave:"線留喺己塔附近。", behind:"完全放棄單殺，跟打野。", disagree:false },
-  { id:"volibear", diff:"hard", wr:"47.6%", reason:"數據偏劣。", trade:"唔塔下換佢大。", wave:"短換後被動回。", behind:"保線。", disagree:false },
-  { id:"sett", diff:"hard", wr:"47.9%", reason:"略劣；W 真傷心。", trade:"側移躲 W 中心；W 交完再打。", wave:"短換。", behind:"出甲，推線。", disagree:false },
-  { id:"mordekaiser", diff:"hard", wr:"~48%", reason:"略劣；大招隔離。", trade:"留閃出圈；出魔抗。", wave:"短換即走。", behind:"Force of Nature 向。", disagree:false },
-  { id:"kennen", diff:"hard", wr:"48.0%", reason:"遠程電。", trade:"魔抗；大招後先入。", wave:"唔硬吃電。", behind:"清線為主。", disagree:false },
-  { id:"urgot", diff:"even", wr:"49.0%", reason:"略劣至均勢。", trade:"側走避腿；低血唔進處決距。", wave:"短換。", behind:"保線。", disagree:false },
-  { id:"darius", diff:"hard", wr:"—", reason:"指南共識難（流血關被動＋勾）。統計頁未入蓋倫 Top 劣勢榜。", trade:"極短換；被勾到交 W／閃。唔疊滿流血。", wave:"被動回血優先於換血。", behind:"完全農場型。", disagree:true },
-  { id:"fiora", diff:"hard", wr:"51.6%*", reason:"指南難（Riposte＋破綻）。數據顯示蓋倫略勝——當高操作風險。", trade:"誘 Riposte；唔直線送破綻。", wave:"短換。", behind:"唔單挑後期。", disagree:true },
-  { id:"kayle", diff:"even", wr:"53.5%*", reason:"指南話後期難；數據早期蓋倫好。", trade:"六級前積極壓；後期唔單挑。", wave:"推線不讓發育。", behind:"叫團早開。", disagree:true },
-  { id:"rumble", diff:"hard", wr:"—", reason:"SeeMeta 列難打（消耗）。", trade:"魔抗；逼過熱。", wave:"唔吃免費火。", behind:"清線。", disagree:false },
-  { id:"teemo", diff:"even", wr:"~51%", reason:"可打但易被磨。", trade:"掃菇；閃進短爆發。", wave:"推線罰菇。", behind:"裝掃眼。", disagree:false },
-  { id:"jax", diff:"good", wr:"~51%", reason:"沉默趕喺 E 前；指南看好。", trade:"Q 沉默 → 轉 → 走；佢 E 起就停手。", wave:"可慢推。", behind:"後期小心單帶。", disagree:false },
-  { id:"ksante", diff:"good", wr:"~51%", reason:"早期弱；沉默斷招。", trade:"前期積極短換。", wave:"推線罰發育。", behind:"後期小心大招。", disagree:false },
-  { id:"nasus", diff:"good", wr:"~53.8%", reason:"前期好壓。", trade:"唔畀免費 Q 疊；可殺就殺。", wave:"一直推逼回歸。", behind:"若已疊高就轉推塔／團。", disagree:false },
-  { id:"mundo", diff:"good", wr:"51.8%", reason:"略優；要重傷。", trade:"短換＋重傷。", wave:"推得過就推。", behind:"重傷優先。", disagree:false },
-  { id:"gwen", diff:"good", wr:"53.8%", reason:"數據好。", trade:"霧外換。", wave:"控線。", behind:"唔追霧。", disagree:false },
-  { id:"yone", diff:"good", wr:"53.6%", reason:"數據好。", trade:"E 期間風箏；落地再沉默。", wave:"短換。", behind:"保線。", disagree:false },
-  { id:"wukong", diff:"good", wr:"51.8%", reason:"略優。", trade:"唔追分身。", wave:"正常短換。", behind:"掃視野。", disagree:false },
-  { id:"sion", diff:"good", wr:"55.6%", reason:"數據很好。", trade:"打斷充能 Q。", wave:"可推。", behind:"後期坦度戰靠團隊。", disagree:false },
-  { id:"irelia", diff:"good", wr:"55.9%", reason:"沉默斷重置；指南＋數據。", trade:"連段中交沉默。", wave:"控兵線減被動。", behind:"唔畀免費疊。", disagree:false },
-  { id:"riven", diff:"good", wr:"56.1%", reason:"蓋倫對線勝率最高檔之一。", trade:"三 Q 交完再打；沉默打斷。", wave:"可積極。", behind:"仍要小心爆發。", disagree:false },
-  { id:"poppy", diff:"good", wr:"—", reason:"TheNexus：蓋倫令波比難受。", trade:"誘 W 反突進。", wave:"遠程磨少；靠短換。", behind:"團戰價值為主。", disagree:false },
-  { id:"malphite", diff:"good", wr:"優於期望", reason:"SeeMeta 易打；沉默坦克流。", trade:"短換；唔怕甲。", wave:"可推換。", behind:"躲大招。", disagree:false },
-  { id:"yasuo", diff:"good", wr:"54.1%", reason:"WrTrueMeta 蓋倫勝；風牆擋唔到你，沉默斷衝刺。", trade:"護盾破咗再短換；連段中交沉默。", wave:"可推。", behind:"仍要小心狂風。", disagree:false },
-  { id:"jayce", diff:"good", wr:"55.3%／杰西 44.7%", reason:"SeeMeta（2026-12-03／04，Diamond+）：蓋倫對杰西 55.3%（期望 52.4%）；杰西頁對蓋倫 44.7%。舊 snapshot 數字會郁，以呢日為準。", trade:"唔好直線追加農戳（會關被動）。誘鎚形態擊退，交完先 Q 沉默貼身轉。來源：wildriftcore 對線說明＋SeeMeta 勝率。", wave:"被戳就近塔清線；逼到鎚形態再推。", behind:"保兵線，唔閃進去賭。", disagree:true },
-  { id:"kalista", diff:"hard", wr:"~44%", reason:"SeeMeta 最難受之一（43.4%、期望 49.9%）；WrTrueMeta 克黎思妲對蓋倫 55.7%。", trade:"跳完先接近；開闊地唔追。", wave:"線留己塔附近。", behind:"完全放棄單殺，跟打野。", disagree:false },
-  { id:"tryndamere", diff:"even", wr:"~52.5%*", reason:"WrTrueMeta 蓋倫略優（對方 47.5%）。SeeMeta 話差過期望（53.3% vs 期望 55.5%）——當均勢偏慎。", trade:"大招期間唔 1v1；重傷；六級前可壓。", wave:"推線逼回歸。", behind:"唔側線同無敵單帶對賭。", disagree:true },
-  { id:"olaf", diff:"hard", wr:"~46%", reason:"WrTrueMeta：歐拉夫對蓋倫 54.0%。", trade:"大招解控，唔靠沉默賭殺；短換即走。", wave:"風箏斧頭。", behind:"保線，出甲／重傷。", disagree:false },
-  { id:"sylas", diff:"good", wr:"賽勒斯 44.1%", reason:"SeeMeta 單源：賽勒斯打蓋倫 44.1%。WrTrueMeta 對線頁未核到。", trade:"短換打斷 W 治療窗；可出重傷。", wave:"前期可壓。", behind:"小心偷大招。", disagree:false },
-  { id:"smolder", diff:"good", wr:"~52.3%", reason:"WrTrueMeta 蓋倫略優；對方 7.3g 被削發育。", trade:"前期積極壓。", wave:"一直推唔畀疊。", behind:"疊高就轉團，唔單追。", disagree:false },
-  { id:"zed", diff:"even", wr:"—", reason:"Baron ≥1% 對線樣本不足，唔標勝率。", trade:"等影分身交完先沉默；唔追影子；出甲。", wave:"清線優先，唔追過河。", behind:"保經濟，等團戰。", disagree:false },
-];
 
 const ITEM_DB = {
   "Black Cleaver": {
@@ -1376,7 +1072,7 @@ const SHEETS = {
     },
     thin: false,
     note: "",
-    guide: "短換：Q 沉默 → E 轉 → 走開靠被動回。唔好拖長 1v1。贏線就清線推塔；輸線保經驗，打唔過就推線。你主力：優先用佢，除非對線表寫死難打。",
+    guide: "短換：Q 沉默 → E 轉 → 走開靠被動回。唔好拖長 1v1。贏線就清線推塔；輸線保經驗，打唔過就推線。",
     favours: [
       { id:"riven", note:"蓋倫勝率 56.1%", src:"WrTrueMeta" },
       { id:"irelia", note:"55.9%；沉默斷重置", src:"WrTrueMeta+guides" },
@@ -3325,10 +3021,9 @@ const SHEETS = {
 
 const byId = Object.fromEntries(CHAMPS.map(c => [c.id, c]));
 
-let lowMechOnly = true;
+let lowMechOnly = false;
 let selectedId = null;
 let hoverId = null;
-let garenFilter = "all";
 
 const DD_VER = "16.23.1";
 const ICON_KEY = { mundo:"DrMundo", chogath:"Chogath", wukong:"MonkeyKing" };
@@ -3357,7 +3052,7 @@ function renderGrid() {
   const q = (document.getElementById("search").value || "").trim().toLowerCase();
   const grid = document.getElementById("champ-grid");
   const list = CHAMPS.filter(c => {
-    if (lowMechOnly && !c.lowMech && c.id !== "garen") {
+    if (lowMechOnly && !c.lowMech) {
       if (!q) return false;
     }
     return champMatches(c, q);
@@ -3374,19 +3069,6 @@ function renderGrid() {
     </div>`;
   }).join("");
 }
-
-function garenVerdict(enemyId) {
-  const list = COUNTERS_INTO[enemyId] || [];
-  const g = list.find(x => x.id === "garen");
-  if (g) return g;
-  /* infer from GAREN_MU */
-  const mu = GAREN_MU.find(m => m.id === enemyId);
-  if (!mu) return null;
-  if (mu.diff === "good") return { ease:"好消息", why: mu.reason, wr: mu.wr, src:"對線表" };
-  if (mu.diff === "hard") return { ease:"警告", why: mu.reason, wr: mu.wr, src:"對線表" };
-  return { ease:"均勢", why: mu.reason, wr: mu.wr, src:"對線表" };
-}
-
 
 function escHtml(s) {
   return String(s == null ? "" : s)
@@ -3492,7 +3174,6 @@ function renderDetail(id) {
   el.className = "detail";
   if (jump) jump.classList.add("show");
   const sheet = SHEETS[id] || { favours: [], struggles: [], guide: c.tips || "", thin: true, note: "" };
-  const g = garenVerdict(id);
   const suggests = SUGGEST[id] || [];
   const laneNote = c.laneNote ? `<p class="note-disagree">${hl(c.laneNote)}</p>` : "";
   const sheetNote = sheet.note ? `<p class="note-disagree">${hl(sheet.note)}</p>` : "";
@@ -3541,28 +3222,16 @@ function renderDetail(id) {
     vsHtml = `<div class="empty-inline">暫時未整理到專克裝。</div>`;
   }
 
-  let garenCall = "";
-  if (id !== "garen" && g) {
-    const isWarn = /警告|難/.test(g.ease);
-    const isGood = /好消息|輕鬆/.test(g.ease);
-    const cls = isWarn ? "warn" : (isGood ? "ok" : "");
-    const title = isWarn ? "⚠ 你用蓋倫打佢：1v1 偏難——優先保經濟／推線" : (isGood ? "✓ 你用蓋倫打佢：可以當舒服答案" : "你用蓋倫打佢：均勢或視情況");
-    garenCall = `<div class="callout ${cls}"><div class="title">${title}</div>${hl(g.why)}${g.wr && g.wr !== "—" ? `（標示：${escHtml(g.wr)}）` : ""} <span style="color:var(--muted)">· ${escHtml(g.src || "")}</span></div>`;
-  } else if (id === "garen") {
-    garenCall = `<div class="callout ok"><div class="title">★ 蓋倫係低操作預設主力</div>${hl("短換血、可推塔、操作低。對線詳情亦可以去「蓋倫對線表」頁。")}</div>`;
-  }
-
   let pickHtml = "";
   if (suggests.length) {
     pickHtml = `<div class="section picksec"><h3><span class="dot"></span>建議你用邊隻打佢</h3><div class="counter-list">` +
       suggests.map(s => {
         const cc = byId[s.id];
         if (!cc) return "";
-        const isG = s.id === "garen";
-        return `<div class="counter-item${isG ? " garen-easy" : ""}" data-jump="${escHtml(s.id)}">
-          <div class="row-main">${avatar(cc, "sm")}<div><div class="name">${escHtml(cc.zh)} / ${escHtml(cc.en)}${isG ? " ★你主力" : ""}</div>
+        return `<div class="counter-item" data-jump="${escHtml(s.id)}">
+          <div class="row-main">${avatar(cc, "sm")}<div><div class="name">${escHtml(cc.zh)} / ${escHtml(cc.en)}</div>
           <div class="why">${hl(s.why || "")}${s.mechWarn ? " · 標咗操作高，可跳過" : ""}${cc.push ? " · 可推塔" : ""}</div></div></div>
-          <span class="mark">${s.mechWarn ? "操作高" : (isG ? "蓋倫" : "建議")}</span>
+          <span class="mark">${s.mechWarn ? "操作高" : "建議"}</span>
         </div>`;
       }).join("") + `</div></div>`;
   }
@@ -3575,7 +3244,6 @@ function renderDetail(id) {
     <button type="button" class="detail-close" id="detail-close" aria-label="收起詳細資料">收起</button></div>
     <div class="badge-row">
       ${c.lowMech ? '<span class="badge low">低操作</span>' : '<span class="badge info">常見上路</span>'}
-      ${c.id === "garen" ? '<span class="badge good">你主力</span>' : ""}
       ${(sheet.thin || buildThin) ? '<span class="badge even">資料薄</span>' : ""}
     </div>
     ${laneNote}${sheetNote}${thinNote}
@@ -3613,7 +3281,6 @@ function renderDetail(id) {
       ${vsHtml}
     </div>
 
-    ${garenCall}
     ${pickHtml}
     <p class="note-disagree">勝率／對線來自 WrTrueMeta、SeeMeta 等（每行有來源）。有分歧會寫明。手機撳完英雄可用「睇呢隻嘅弱點／攻略」跳去呢度。技能鍵同關鍵字會以色塊標出方便溫習。</p>
   `;
@@ -3643,35 +3310,6 @@ function showChamp(id, lock) {
     const el = document.getElementById("detail");
     if (el) setTimeout(() => el.scrollIntoView({ behavior: "smooth", block: "start" }), 50);
   }
-}
-
-function renderGarenSheet() {
-  const root = document.getElementById("garen-sheet");
-  const rows = GAREN_MU.filter(m => garenFilter === "all" || m.diff === garenFilter);
-  const order = { hard: 0, even: 1, good: 2 };
-  rows.sort((a, b) => order[a.diff] - order[b.diff]);
-  root.innerHTML = rows.map(m => {
-    const c = byId[m.id];
-    if (!c) return "";
-    const badge = m.diff === "good" ? "good" : (m.diff === "hard" ? "hard" : "even");
-    const label = m.diff === "good" ? "好打" : (m.diff === "hard" ? "難打" : "均勢");
-    return `<div class="mu" data-mu="${escHtml(m.id)}">
-      <div class="mu-head">
-        ${avatar(c, "sm")}
-        <span class="vs">vs ${escHtml(c.zh)} / ${escHtml(c.en)}</span>
-        <span class="badge ${badge}">${label}</span>
-        <span class="badge info">${escHtml(m.wr)}</span>
-        ${m.disagree ? '<span class="badge even">來源分歧</span>' : ""}
-      </div>
-      <div class="mu-body">
-        <p><strong>點解：</strong>${hl(m.reason || "")}</p>
-        <p><strong>換血：</strong>${hl(m.trade || "")}</p>
-        <p><strong>兵線／推：</strong>${hl(m.wave || "")}</p>
-        <p><strong>落後時：</strong>${hl(m.behind || "")}</p>
-        <p style="color:var(--muted);font-size:0.8rem">記住：打唔過就推線食兵；塔金永遠喺度。</p>
-      </div>
-    </div>`;
-  }).join("");
 }
 
 /* events */
@@ -3731,21 +3369,6 @@ document.getElementById("detail").addEventListener("click", e => {
   showChamp(id, true);
 });
 
-document.querySelectorAll("[data-gfilter]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    document.querySelectorAll("[data-gfilter]").forEach(b => b.classList.remove("on"));
-    btn.classList.add("on");
-    garenFilter = btn.dataset.gfilter;
-    renderGarenSheet();
-  });
-});
-
-document.getElementById("garen-sheet").addEventListener("click", e => {
-  const mu = e.target.closest(".mu");
-  if (!mu) return;
-  mu.classList.toggle("open");
-});
-
 const jumpBtn = document.getElementById("jump-detail");
 if (jumpBtn) {
   jumpBtn.addEventListener("click", () => {
@@ -3754,7 +3377,6 @@ if (jumpBtn) {
   });
 }
 renderGrid();
-renderGarenSheet();
 </script>
 </body>
 </html>
