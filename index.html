@@ -290,17 +290,166 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 }
 
 .sources {
-  margin-top: 18px; padding-top: 12px; border-top: 1px solid var(--border);
-  font-size: 0.72rem; color: var(--muted); line-height: 1.5;
+  margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border);
+  font-size: 0.68rem; color: var(--muted); line-height: 1.45;
 }
 .sources summary { cursor: pointer; color: var(--text); font-weight: 600; }
-.note-disagree {
-  font-size: 0.8rem; color: var(--even); margin-top: 8px; line-height: 1.4;
+
+/* === in-game UX: glance / dense / fast === */
+.meta { font-size: 0.72rem; }
+.hint.compact { font-size: 0.78rem; margin: 0 0 8px; color: var(--muted); line-height: 1.35; }
+.search-primary {
+  display: flex; gap: 8px; margin-bottom: 8px; align-items: stretch;
+}
+.search-primary .search-wrap {
+  position: relative; flex: 1; min-width: 0;
+}
+.search-primary input {
+  width: 100%; min-height: 48px; padding: 12px 44px 12px 14px;
+  border-radius: var(--radius); border: 1px solid var(--border);
+  background: var(--surface); color: var(--text); font-size: 1.05rem;
+  font-weight: 600;
+}
+.search-primary input:focus {
+  outline: none; border-color: var(--accent);
+  box-shadow: 0 0 0 2px rgba(56,189,248,.28);
+}
+.search-clear {
+  position: absolute; right: 6px; top: 50%; transform: translateY(-50%);
+  min-width: 36px; min-height: 36px; padding: 0;
+  border: none; border-radius: 999px; background: transparent;
+  color: var(--muted); font-size: 1.1rem; font-weight: 700; cursor: pointer;
+  display: none;
+}
+.search-clear.show { display: grid; place-items: center; }
+.search-clear:hover, .search-clear:focus-visible { color: var(--text); background: var(--surface2); outline: none; }
+.filter-row {
+  display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; align-items: center;
+}
+.filter-row .chip {
+  min-height: 32px; padding: 0 10px; font-size: 0.74rem;
+}
+.tabs { margin-bottom: 10px; }
+.tab { min-height: 40px; padding: 0 12px; font-size: 0.85rem; }
+
+/* denser champ grid on phone */
+.grid {
+  grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  gap: 6px;
+}
+.card {
+  min-height: 96px; padding: 8px 4px 10px; gap: 1px;
+}
+.av { width: 48px; height: 48px; border-radius: 12px; margin-bottom: 2px; }
+.card .zh { font-size: 0.82rem; font-weight: 800; line-height: 1.2; }
+.card .en { font-size: 0.62rem; display: none; }
+.card .tags { margin-top: 4px; gap: 2px; }
+.tag { font-size: 0.58rem; padding: 1px 5px; }
+@media (min-width: 520px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 8px; }
+  .card { min-height: 110px; }
+  .av { width: 56px; height: 56px; }
+  .card .zh { font-size: 0.92rem; }
+  .card .en { display: block; }
+}
+@media (min-width: 820px) {
+  .grid { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 10px; }
+  .av { width: 64px; height: 64px; border-radius: 16px; }
+  .card { min-height: 118px; padding: 10px 8px 12px; }
+  .card .zh { font-size: 0.98rem; }
 }
 
-.footer-note {
-  margin-top: 16px; font-size: 0.75rem; color: var(--muted); line-height: 1.4;
+/* selected: detail first on mobile */
+.layout.has-sel { display: flex; flex-direction: column; gap: 10px; }
+.layout.has-sel .detail-col { order: -1; }
+@media (min-width: 820px) {
+  .layout.has-sel {
+    display: grid;
+    grid-template-columns: 1.1fr 0.9fr;
+    align-items: start;
+  }
+  .layout.has-sel .detail-col { order: 0; }
 }
+
+.detail { padding: 12px; min-height: 0; }
+.detail.empty { min-height: 120px; padding: 24px 14px; font-size: 0.9rem; }
+
+/* glance layer */
+.plan-bar {
+  position: sticky; top: 0; z-index: 5;
+  margin: 0 0 10px; padding: 10px 12px;
+  border-radius: 10px;
+  background: linear-gradient(180deg, #1e3a4f 0%, var(--surface2) 100%);
+  border: 1px solid rgba(56,189,248,.45);
+  box-shadow: 0 4px 16px rgba(0,0,0,.35);
+}
+.plan-bar .plan-label {
+  font-size: 0.68rem; font-weight: 800; color: var(--accent);
+  letter-spacing: 0.04em; margin-bottom: 4px; text-transform: none;
+}
+.plan-bar .plan-text {
+  font-size: 1.02rem; font-weight: 800; line-height: 1.35; color: #f8fafc;
+}
+.glance {
+  display: grid; gap: 6px; margin: 8px 0 4px;
+}
+.glance-item {
+  display: flex; gap: 8px; align-items: flex-start;
+  padding: 8px 10px; border-radius: 10px;
+  background: var(--surface2); border: 1px solid transparent;
+  font-size: 0.88rem; line-height: 1.4; font-weight: 650;
+}
+.glance-item .g-k {
+  flex-shrink: 0; font-size: 0.68rem; font-weight: 800;
+  padding: 2px 7px; border-radius: 999px; margin-top: 1px;
+}
+.glance-item.g-weak .g-k { background: rgba(251,191,36,.2); color: var(--even); }
+.glance-item.g-hard {
+  border-color: rgba(248,113,113,.45);
+  background: rgba(248,113,113,.1);
+}
+.glance-item.g-hard .g-k { background: rgba(248,113,113,.22); color: var(--hard); }
+.glance-item.g-build .g-k { background: rgba(52,211,153,.18); color: var(--good); }
+.glance-item.g-pick .g-k { background: rgba(167,139,250,.2); color: #ddd6fe; }
+.glance-item .g-v { min-width: 0; flex: 1; color: var(--text); }
+.glance-item.g-hard .g-v { font-weight: 800; color: #fecaca; }
+
+.more-toggle {
+  margin-top: 10px; border-radius: 10px;
+  border: 1px solid var(--border); background: var(--surface2);
+  overflow: hidden;
+}
+.more-toggle > summary {
+  list-style: none; cursor: pointer;
+  min-height: 44px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 14px; font-weight: 800; font-size: 0.9rem; color: var(--text);
+  -webkit-user-select: none; user-select: none;
+}
+.more-toggle > summary::-webkit-details-marker { display: none; }
+.more-toggle > summary::after { content: "＋"; color: var(--accent); font-size: 1.1rem; }
+.more-toggle[open] > summary::after { content: "－"; }
+.more-body { padding: 4px 12px 14px; border-top: 1px solid rgba(51,65,85,.85); }
+.more-body .section:first-child { margin-top: 8px; }
+.section { margin-top: 12px; padding-top: 10px; }
+.section h3 { font-size: 0.92rem; margin: 0 0 8px; }
+.hint.tiny { font-size: 0.74rem; margin: 0 0 8px; }
+.build-meta { font-size: 0.7rem; }
+.footer-note, .note-disagree.foot { font-size: 0.7rem; margin-top: 10px; opacity: 0.85; }
+.sources { margin-top: 12px; font-size: 0.68rem; }
+
+/* economy checklist */
+.economy { gap: 6px; }
+.econ-card {
+  padding: 10px 12px; font-size: 0.88rem; line-height: 1.4;
+}
+.econ-card ul {
+  margin: 6px 0 0; padding-left: 1.15em;
+}
+.econ-card li { margin-bottom: 4px; }
+.econ-card .rule {
+  font-weight: 800; color: var(--text);
+}
+
 </style>
 </head>
 <body>
@@ -308,8 +457,8 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
   <header>
     <h1>WR 上路助手</h1>
     <div class="meta">
-      <strong>Patch 7.3g</strong> · 資料再核：2026-12-06（香港時間）· 示範版<br>
-      上路英雄資料；揀咗邊隻就睇嗰隻
+      <strong>一邊打一邊睇</strong> · Patch 7.3g · 2026-12-06（香港時間）<br>
+      揀咗邊隻就 focus 嗰隻 · 一眼計劃，詳情可展開
     </div>
   </header>
 
@@ -320,20 +469,25 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 
   <!-- TODAY PICK -->
   <section id="panel-today" class="panel active" role="tabpanel">
-    <p class="hint">撳頭像打開詳細資料，再撳同一隻就收返；換另一隻會改睇嗰隻。右邊（手機喺下面）會出：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝，同「建議你用邊隻打佢」。預設顯示全部上路——可撳「低操作」收窄。</p>
-    <div class="search-row">
-      <input type="search" id="search" placeholder="搜尋（中／英，例如 杰西、劫、雷玟）…" autocomplete="off" enterkeyhint="search">
+    <p class="hint compact">搜尋 → 撳頭像 → 頂部一眼計劃。再撳同一隻收返。</p>
+    <div class="search-primary">
+      <div class="search-wrap">
+        <input type="search" id="search" placeholder="搜英雄（中／英）…" autocomplete="off" enterkeyhint="search" autofocus inputmode="search" aria-label="搜尋上路英雄">
+        <button type="button" class="search-clear" id="search-clear" aria-label="清除搜尋" title="清除">×</button>
+      </div>
+    </div>
+    <div class="filter-row">
       <button type="button" class="chip" id="filter-low" title="只顯示低操作／易推塔">低操作</button>
       <button type="button" class="chip on" id="filter-all">全部上路</button>
     </div>
-    <div class="layout">
-      <div>
+    <div class="layout" id="today-layout">
+      <div class="grid-col">
         <div class="grid" id="champ-grid" aria-label="上路英雄列表"></div>
-        <button type="button" class="mobile-jump" id="jump-detail">睇呢隻嘅弱點／攻略 ↓</button>
+        <button type="button" class="mobile-jump" id="jump-detail">睇計劃／詳情 ↓</button>
       </div>
-      <div class="detail-sticky">
+      <div class="detail-sticky detail-col">
         <div class="detail empty" id="detail">
-          撳一個英雄打開詳細資料，再撳同一隻就收返。
+          搜尋或撳一個英雄——頂部會出一眼計劃。
         </div>
       </div>
     </div>
@@ -341,23 +495,23 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 
   <!-- ECONOMY -->
   <section id="panel-econ" class="panel" role="tabpanel">
-    <p class="hint">對線前望一眼經濟；輸線都記住推線食兵。</p>
+    <p class="hint compact">5 秒掃完：CS 檢查點 + 3 條規則。</p>
     <div class="economy">
-      <div class="econ-card"><strong>兵線檢查點（約）</strong><br>
-        5 分鐘 ~40 CS · 10 分鐘 ~80–90 CS · 15 分鐘 ~120+ CS。<br>
-        低過呢啲就要問：係咪打得太多、回城太耐、定係漏兵？
+      <div class="econ-card"><strong>CS 檢查點</strong>
+        <ul>
+          <li><span class="rule">5′ ~40</span> · <span class="rule">10′ ~80–90</span> · <span class="rule">15′ ~120+</span></li>
+          <li>低過就問：打太多？回城太耐？漏兵？</li>
+        </ul>
       </div>
-      <div class="econ-card"><strong>短換推塔型節奏（來源：wildriftguides 蓋倫玩法，可套同類）</strong><br>
-        短換血 → 靠被動回血 → 再換。唔好硬拖長 1v1。<br>
-        贏線／均勢：清完線先幫手或推塔（Demolish 符文）。輸線：保經驗，清線就走，唔追。
+      <div class="econ-card"><strong>3 條規則</strong>
+        <ul>
+          <li><span class="rule">1.</span> 短換 → 回血／拉開 → 再換；唔硬拖長 1v1</li>
+          <li><span class="rule">2.</span> 贏／均：清完線先推塔或幫手；輸：保經驗，清線就走</li>
+          <li><span class="rule">3.</span> 唔連死追殺——寧願食線推塔（死一次 ≈ 一波半兵）</li>
+        </ul>
       </div>
-      <div class="econ-card"><strong>道具節奏提醒（SeeMeta／wildriftguides · Patch 7.3g）</strong><br>
-        常見核心：Black Cleaver → Dead Man's Plate / Hullbreaker → Spear of Shojin 等。<br>
-        Black Cleaver 出完，E 疊甲破極快——可以開始更積極推旁路。<br>
-        唔好連死追殺：死一次 ≈ 一波半兵 + 野區節奏，寧願食線推塔。
-      </div>
-      <div class="econ-card"><strong>一句口訣</strong><br>
-        「打唔過就推線；打得過都要先清線。」塔金同兵線永遠喺度，1v1 唔一定。
+      <div class="econ-card"><strong>口訣</strong><br>
+        打唔過就推線；打得過都要先清線。
       </div>
     </div>
   </section>
@@ -3161,13 +3315,34 @@ function matchRow(x, kind) {
     </div>`;
 }
 
+/** First short sentence from guide/tips; trim to ~40 CJK chars — no new strategy. */
+function oneLinePlan(sheet, c) {
+  const raw = String((sheet && sheet.guide) || (c && c.tips) || "").trim();
+  if (!raw) return "暫時未有一眼計劃（資料薄）。";
+  let s = raw.split(/[。！？\n]/)[0].trim();
+  if (!s) s = raw;
+  // drop trailing ；，、
+  s = s.replace(/[；，、]+$/g, "").trim();
+  const max = 40;
+  if ([...s].length > max) s = [...s].slice(0, max).join("") + "…";
+  return s;
+}
+
+function syncLayoutSel() {
+  const lay = document.getElementById("today-layout");
+  if (!lay) return;
+  if (selectedId) lay.classList.add("has-sel");
+  else lay.classList.remove("has-sel");
+}
+
 function renderDetail(id) {
   const el = document.getElementById("detail");
   const jump = document.getElementById("jump-detail");
   const c = byId[id];
+  syncLayoutSel();
   if (!c) {
     el.className = "detail empty";
-    el.innerHTML = "撳一個英雄打開詳細資料，再撳同一隻就收返。打開後可睇<strong>弱點</strong>、<strong>好打邊隻</strong>、<strong>難打邊隻</strong>、<strong>攻略</strong>、<strong>出裝</strong>同<strong>專克裝</strong>。";
+    el.innerHTML = "搜尋或撳一個英雄——頂部會出一眼計劃。";
     if (jump) jump.classList.remove("show");
     return;
   }
@@ -3180,28 +3355,59 @@ function renderDetail(id) {
   const b = sheet.build || null;
   const vs = sheet.vsItems || null;
   const buildThin = !!(b && b.thin);
-  const thinNote = (sheet.thin || buildThin) ? `<p class="note-disagree">呢隻嘅 Baron 對線／出裝樣本偏薄或部分來源唔齊——下面只列有根據嘅，唔會估贏率或發明道具。</p>` : "";
+  const thinNote = (sheet.thin || buildThin) ? `<p class="note-disagree">資料薄／來源唔齊——只列有根據嘅，唔估贏率、唔發明裝。</p>` : "";
+  const plan = oneLinePlan(sheet, c);
+
+  const weakTop = (c.weak && c.weak.length) ? c.weak.slice(0, 2) : [];
+  const hardNames = (sheet.struggles || []).map(x => {
+    const cc = byId[x.id];
+    return cc ? cc.zh : null;
+  }).filter(Boolean).slice(0, 4);
+  const buildNames = (b && b.core && b.core.length) ? b.core.slice(0, 3).map(n => {
+    const m = itemMeta(n);
+    return (m && m.zh) ? m.zh : n;
+  }) : [];
+  const pickTop = suggests.slice(0, 2).map(s => {
+    const cc = byId[s.id];
+    return cc ? cc.zh : null;
+  }).filter(Boolean);
+
+  let glance = "";
+  if (weakTop.length) {
+    glance += `<div class="glance-item g-weak"><span class="g-k">弱點</span><div class="g-v">${weakTop.map(w => escHtml(w)).join(" · ")}</div></div>`;
+  }
+  if (hardNames.length) {
+    glance += `<div class="glance-item g-hard"><span class="g-k">難打</span><div class="g-v">${hardNames.map(n => escHtml(n)).join("、")}</div></div>`;
+  } else if (!(sheet.struggles && sheet.struggles.length)) {
+    glance += `<div class="glance-item g-hard"><span class="g-k">難打</span><div class="g-v">池內樣本不足 · 唔虛構</div></div>`;
+  }
+  if (buildNames.length) {
+    glance += `<div class="glance-item g-build"><span class="g-k">出裝</span><div class="g-v">${buildNames.map(n => escHtml(n)).join(" → ")}</div></div>`;
+  }
+  if (pickTop.length) {
+    glance += `<div class="glance-item g-pick"><span class="g-k">建議</span><div class="g-v">可考慮 ${pickTop.map(n => escHtml(n)).join("／")}</div></div>`;
+  }
 
   const weakHtml = (c.weak && c.weak.length)
     ? `<ul class="weak-list">${c.weak.map(w => `<li>${hl(w)}</li>`).join("")}</ul>`
-    : `<div class="empty-inline">暫時未整理到獨立弱點條目。</div>`;
+    : `<div class="empty-inline">未整理到獨立弱點。</div>`;
 
   const favHtml = (sheet.favours && sheet.favours.length)
     ? `<div class="counter-list">${sheet.favours.map(x => matchRow(x, "fav")).join("")}</div>`
-    : `<div class="empty-inline">池內好打對線樣本不足／未入榜。唔會虛構名單。${sheet.thin ? "（已標資料薄）" : ""}</div>`;
+    : `<div class="empty-inline">好打樣本不足。唔虛構。${sheet.thin ? "（資料薄）" : ""}</div>`;
 
   const hardHtml = (sheet.struggles && sheet.struggles.length)
     ? `<div class="counter-list">${sheet.struggles.map(x => matchRow(x, "hard")).join("")}</div>`
-    : `<div class="empty-inline">池內難打對線樣本不足。唔會虛構名單。</div>`;
+    : `<div class="empty-inline">難打樣本不足。唔虛構。</div>`;
 
   let buildHtml;
   if (b && b.core && b.core.length) {
     const cards = b.core.map((name, i) => itemCardHtml(name, { ord: i + 1 })).join("");
     const situ = b.situ ? `<p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;line-height:1.45">${hl(b.situ)}</p>` : "";
     const thinTag = b.thin ? `<span class="badge even">Baron 出裝薄</span> ` : "";
-    buildHtml = `${thinTag}<div class="item-row">${cards}</div>${situ}<p class="build-meta">${escHtml(b.lane || "Baron")} 核心 · ${escHtml(b.src || "")}${b.srcFull ? ` · ${escHtml(b.srcFull)}` : ""} · 圖示 Data Dragon 16.23.1（已核 HTTP 200）</p>`;
+    buildHtml = `${thinTag}<div class="item-row">${cards}</div>${situ}<p class="build-meta">${escHtml(b.lane || "Baron")} · ${escHtml(b.src || "")}</p>`;
   } else {
-    buildHtml = `<div class="empty-inline">暫時未有可靠 Baron 出裝來源；唔會發明道具。</div>`;
+    buildHtml = `<div class="empty-inline">未有可靠出裝來源；唔發明道具。</div>`;
   }
 
   let vsHtml;
@@ -3217,9 +3423,9 @@ function renderDetail(id) {
       return `<div class="vs-item"><div class="vs-icons">${icons}</div><div class="vs-why">${hl(it.why || "")}</div></div>`;
     }).join("");
     const note = vs.note ? `<p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;line-height:1.45">${hl(vs.note)}</p>` : "";
-    vsHtml = `${rows}${note}<p class="build-meta">${escHtml(vs.src || "")}${vs.srcFull ? ` · ${escHtml(vs.srcFull)}` : ""}</p>`;
+    vsHtml = `${rows}${note}<p class="build-meta">${escHtml(vs.src || "")}</p>`;
   } else {
-    vsHtml = `<div class="empty-inline">暫時未整理到專克裝。</div>`;
+    vsHtml = `<div class="empty-inline">未整理到專克裝。</div>`;
   }
 
   let pickHtml = "";
@@ -3236,53 +3442,64 @@ function renderDetail(id) {
       }).join("") + `</div></div>`;
   }
 
+  const tipsLine = c.tips ? `<p style="margin:8px 0 0;font-size:0.86rem;color:var(--muted)">${hl(c.tips)}</p>` : "";
+
   el.innerHTML = `
     <div class="detail-head">${avatar(c, "lg")}<div>
     <h2>${escHtml(c.zh)} <span style="font-weight:600;color:var(--muted);font-size:0.92rem">/ ${escHtml(c.en)}</span></h2>
-    <div class="sub">${escHtml(c.role)} · 操作需求：${escHtml(c.mech)}${c.push ? " · 可推塔／分帶" : ""}</div>
+    <div class="sub">${escHtml(c.role)} · 操作：${escHtml(c.mech)}${c.push ? " · 可推塔" : ""}</div>
     </div>
-    <button type="button" class="detail-close" id="detail-close" aria-label="收起詳細資料">收起</button></div>
+    <button type="button" class="detail-close" id="detail-close" aria-label="收起">收起</button></div>
+
+    <div class="plan-bar" role="status">
+      <div class="plan-label">一眼計劃</div>
+      <div class="plan-text">${hl(plan)}</div>
+    </div>
+
     <div class="badge-row">
-      ${c.lowMech ? '<span class="badge low">低操作</span>' : '<span class="badge info">常見上路</span>'}
+      ${c.lowMech ? '<span class="badge low">低操作</span>' : '<span class="badge info">上路</span>'}
       ${(sheet.thin || buildThin) ? '<span class="badge even">資料薄</span>' : ""}
+      ${(sheet.struggles && sheet.struggles.length) ? '<span class="badge hard">有難線</span>' : ""}
     </div>
-    ${laneNote}${sheetNote}${thinNote}
+    ${laneNote}${sheetNote}
 
-    <div class="section weaksec">
-      <h3><span class="dot"></span>弱點</h3>
-      ${weakHtml}
-      ${c.tips ? `<p style="margin:10px 0 0;font-size:0.86rem;color:var(--muted)">${hl(c.tips)}</p>` : ""}
-    </div>
+    <div class="glance">${glance}</div>
 
-    <div class="section fav">
-      <h3><span class="dot"></span>好打邊隻</h3>
-      ${favHtml}
-    </div>
-
-    <div class="section hardsec">
-      <h3><span class="dot"></span>難打邊隻</h3>
-      ${hardHtml}
-    </div>
-
-    <div class="section guidesec">
-      <h3><span class="dot"></span>攻略</h3>
-      <div class="guide-box">${hl(sheet.guide || c.tips || "")}</div>
-    </div>
-
-    <div class="section buildsec">
-      <h3><span class="dot"></span>出裝</h3>
-      <p class="hint" style="margin-top:0">你用呢隻打 Baron 時嘅核心裝（Wild Rift 7.3g 來源）。圖示＋官方中／英名。</p>
-      ${buildHtml}
-    </div>
-
-    <div class="section vssec">
-      <h3><span class="dot"></span>專克裝</h3>
-      <p class="hint" style="margin-top:0">敵方係呢隻時，建議考慮嘅克制向道具（視你英雄定位揀）。有圖示嘅會顯示中英名。</p>
-      ${vsHtml}
-    </div>
-
-    ${pickHtml}
-    <p class="note-disagree">勝率／對線來自 WrTrueMeta、SeeMeta 等（每行有來源）。有分歧會寫明。手機撳完英雄可用「睇呢隻嘅弱點／攻略」跳去呢度。技能鍵同關鍵字會以色塊標出方便溫習。</p>
+    <details class="more-toggle">
+      <summary>展開詳情</summary>
+      <div class="more-body">
+        ${thinNote}
+        <div class="section weaksec">
+          <h3><span class="dot"></span>弱點</h3>
+          ${weakHtml}
+          ${tipsLine}
+        </div>
+        <div class="section hardsec">
+          <h3><span class="dot"></span>難打邊隻</h3>
+          ${hardHtml}
+        </div>
+        <div class="section fav">
+          <h3><span class="dot"></span>好打邊隻</h3>
+          ${favHtml}
+        </div>
+        <div class="section guidesec">
+          <h3><span class="dot"></span>攻略</h3>
+          <div class="guide-box">${hl(sheet.guide || c.tips || "")}</div>
+        </div>
+        <div class="section buildsec">
+          <h3><span class="dot"></span>出裝</h3>
+          <p class="hint tiny">Baron 核心（有來源先列）。</p>
+          ${buildHtml}
+        </div>
+        <div class="section vssec">
+          <h3><span class="dot"></span>專克裝</h3>
+          <p class="hint tiny">敵方係呢隻時可考慮。</p>
+          ${vsHtml}
+        </div>
+        ${pickHtml}
+        <p class="note-disagree foot">數字有來源標註；有分歧會寫明。唔虛構名單／出裝。</p>
+      </div>
+    </details>
   `;
 }
 
@@ -3291,6 +3508,7 @@ function closeDetail() {
   hoverId = null;
   renderGrid();
   renderDetail(null);
+  syncLayoutSel();
 }
 function showChamp(id, lock) {
   if (!lock) {
@@ -3322,7 +3540,28 @@ document.querySelectorAll(".tab").forEach(btn => {
   });
 });
 
-document.getElementById("search").addEventListener("input", () => renderGrid());
+const searchEl = document.getElementById("search");
+const searchClear = document.getElementById("search-clear");
+let searchTimer = null;
+function syncSearchClear() {
+  if (!searchClear || !searchEl) return;
+  if ((searchEl.value || "").length) searchClear.classList.add("show");
+  else searchClear.classList.remove("show");
+}
+searchEl.addEventListener("input", () => {
+  syncSearchClear();
+  if (searchTimer) clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => renderGrid(), 80);
+});
+if (searchClear) {
+  searchClear.addEventListener("click", () => {
+    searchEl.value = "";
+    syncSearchClear();
+    renderGrid();
+    searchEl.focus();
+  });
+}
+syncSearchClear();
 document.getElementById("filter-low").addEventListener("click", () => {
   lowMechOnly = true;
   document.getElementById("filter-low").classList.add("on");
@@ -3377,6 +3616,7 @@ if (jumpBtn) {
   });
 }
 renderGrid();
+syncLayoutSel();
 </script>
 </body>
 </html>
