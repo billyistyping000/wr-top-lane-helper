@@ -33,7 +33,6 @@ header {
 }
 header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.02em; }
 .meta { font-size: 0.78rem; color: var(--muted); line-height: 1.4; }
-.meta strong { color: var(--text); font-weight: 600; }
 
 .tabs {
   display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px;
@@ -456,10 +455,7 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 <div class="wrap">
   <header>
     <h1>WR 上路助手</h1>
-    <div class="meta">
-      <strong>一邊打一邊睇</strong> · Patch 7.3g · 2026-12-06（香港時間）<br>
-      揀咗邊隻就 focus 嗰隻 · 一眼計劃，詳情可展開
-    </div>
+    <div class="meta">Patch 7.3g · 2026-12-06</div>
   </header>
 
   <div class="tabs" role="tablist">
@@ -469,7 +465,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 
   <!-- TODAY PICK -->
   <section id="panel-today" class="panel active" role="tabpanel">
-    <p class="hint compact">搜尋 → 撳頭像 → 頂部一眼計劃。再撳同一隻收返。</p>
     <div class="search-primary">
       <div class="search-wrap">
         <input type="search" id="search" placeholder="搜英雄（中／英）…" autocomplete="off" enterkeyhint="search" autofocus inputmode="search" aria-label="搜尋上路英雄">
@@ -483,11 +478,11 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
     <div class="layout" id="today-layout">
       <div class="grid-col">
         <div class="grid" id="champ-grid" aria-label="上路英雄列表"></div>
-        <button type="button" class="mobile-jump" id="jump-detail">睇計劃／詳情 ↓</button>
+        <button type="button" class="mobile-jump" id="jump-detail">睇詳情 ↓</button>
       </div>
       <div class="detail-sticky detail-col">
         <div class="detail empty" id="detail">
-          搜尋或撳一個英雄——頂部會出一眼計劃。
+          撳一個英雄開始
         </div>
       </div>
     </div>
@@ -495,7 +490,6 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
 
   <!-- ECONOMY -->
   <section id="panel-econ" class="panel" role="tabpanel">
-    <p class="hint compact">5 秒掃完：CS 檢查點 + 3 條規則。</p>
     <div class="economy">
       <div class="econ-card"><strong>CS 檢查點</strong>
         <ul>
@@ -517,41 +511,15 @@ header h1 { font-size: 1.25rem; margin: 0; font-weight: 700; letter-spacing: 0.0
   </section>
 
   <details class="sources">
-    <summary>資料來源同限制（點開）</summary>
-    <p>版本：官方 Patch Notes 7.3g（2026-11-25）：
-      <a href="https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3g/" target="_blank" rel="noopener">官方 7.3g</a>
-      （蓋倫 Judgment AD 比例同破甲上調）
-    </p>
-    <p>對線勝率：
-      <a href="https://wrtruemeta.com/champions/garen/counters" target="_blank" rel="noopener">WrTrueMeta Garen counters</a>
-      （中國 Legendary，擷取約 2026-11-27；數字係該英雄對線勝率）
-    </p>
-    <p>Baron 梯隊／蓋倫勝率：
-      <a href="https://seemeta.com/en/wild-rift/tier-list/baron" target="_blank" rel="noopener">SeeMeta Baron tier</a>、
-      <a href="https://seemeta.com/en/wild-rift/champions/garen" target="_blank" rel="noopener">SeeMeta Garen</a>
-      （中國 Diamond+，更新約 2026-12-04／05）
-    </p>
-    <p>質性對線／出裝：
-      <a href="https://www.wildriftguides.com/champion/garen/baron" target="_blank" rel="noopener">wildriftguides Garen Baron</a>、
-      <a href="https://thenexus.store/wild-rift/counters/garen" target="_blank" rel="noopener">TheNexus Garen counters</a>
-    </p>
-    <p>繁中名：
-      <a href="https://wildrift.leagueoflegends.com/zh-tw/champions/" target="_blank" rel="noopener">官方 zh-TW 英雄頁</a>
-      （杰西、劫、雷玟、克黎思妲、犽宿、泰達米爾、歐拉夫、賽勒斯、史矛德均核對過單頁）
-    </p>
-    <p>杰西補充：
-      <a href="https://seemeta.com/en/wild-rift/champions/jayce" target="_blank" rel="noopener">SeeMeta Jayce</a>（2026-12-04 更新；Diamond+ 12-03 數據：Baron C 49.3%／3.5%）、
-      <a href="https://wrtruemeta.com/champions/jayce" target="_blank" rel="noopener">WrTrueMeta Jayce</a>（Baron 標 Hard；Global 專精榜較高，唔等於一般單排勝率）、
-      <a href="https://wrpocket.app/en/champions-win-rate-ranking" target="_blank" rel="noopener">WR Pocket／Tencent</a>（約 49.3% Diamond+／Master+）
-    </p>
-    <p>頭像：Riot Data Dragon 16.23.1（
-      <a href="https://ddragon.leagueoflegends.com/cdn/16.23.1/img/champion/Jayce.png" target="_blank" rel="noopener">例如 Jayce.png</a>
-      ）。係 LoL 官方 CDN 通用方圖，唔係 WR 專用包；載入失敗會顯示字首。呢個工具唔係 Riot 官方產品。
-    </p>
-    <p>選中英雄後固定顯示：弱點、好打邊隻、難打邊隻、攻略、出裝、專克裝；另有「建議你用邊隻打佢」。出裝核心來自 SeeMeta Baron FAQ（2026-12-03／04）；圖示用 Data Dragon 16.23.1（逐個核過 200）；中文名優先官方 WR／Data Dragon zh_TW。專克裝按傷害／回復／盾角色整理。內文技能鍵同關鍵字有色塊標示。</p>
-    <p>限制：Wild Rift 冇官方公開 pair-by-pair 全球 API；不同站樣本（Legendary vs Diamond+）會唔一致，SeeMeta 對線榜日與日之間都會郁。指南同勝率衝突時會喺介面標明。劫嘅對線好多來自 Mid／Jungle。呢個係示範，唔係最終版。</p>
+    <summary>資料來源</summary>
+    <p>版本：<a href="https://wildrift.leagueoflegends.com/en-us/news/game-updates/wild-rift-patch-notes-7-3g/" target="_blank" rel="noopener">官方 Patch 7.3g</a>（2026-11-25）</p>
+    <p>對線／梯隊：<a href="https://wrtruemeta.com/" target="_blank" rel="noopener">WrTrueMeta</a>、<a href="https://seemeta.com/en/wild-rift/tier-list/baron" target="_blank" rel="noopener">SeeMeta Baron</a>（中國高分段；站與站樣本唔同）</p>
+    <p>質性對線／出裝：<a href="https://www.wildriftguides.com/" target="_blank" rel="noopener">wildriftguides</a>、<a href="https://thenexus.store/wild-rift/" target="_blank" rel="noopener">TheNexus</a></p>
+    <p>繁中名：<a href="https://wildrift.leagueoflegends.com/zh-tw/champions/" target="_blank" rel="noopener">官方 zh-TW 英雄頁</a></p>
+    <p>頭像：Riot Data Dragon 16.23.1（LoL CDN 通用方圖；斷網顯示字首）。非 Riot 官方產品。</p>
+    <p>Wild Rift 冇官方 pair API；數字僅供參考。</p>
   </details>
-  <p class="footer-note">非 Riot 官方工具 · 唔使登入 · 單檔可打開；頭像要連網，斷網會顯示字首後備</p>
+  <p class="footer-note">非 Riot 官方 · 頭像需連網</p>
 </div>
 
 <script>
@@ -3284,13 +3252,13 @@ function itemCardHtml(enName, opts) {
   if (!meta) {
     const label = escHtml(enName);
     const initials = escHtml(String(enName).replace(/[^A-Za-z0-9\u4e00-\u9fff]/g, " ").trim().split(/\s+/).slice(0, 2).map(function(w){ return w[0] || ""; }).join("").toUpperCase() || "?");
-    return '<div class="item-card' + mini + '">' + ord + '<div class="item-icon-wrap"><span class="item-icon-fallback">' + initials + '</span></div><div class="item-names"><span class="zh">' + label + '</span><span class="en">（未入官方圖示庫）</span></div></div>';
+    return '<div class="item-card' + mini + '">' + ord + '<div class="item-icon-wrap"><span class="item-icon-fallback">' + initials + '</span></div><div class="item-names"><span class="zh">' + label + '</span><span class="en"></span></div></div>';
   }
   const zh = meta.zh ? escHtml(meta.zh) : escHtml(meta.en);
   const en = escHtml(meta.en);
   const warn = (meta.zhUnverified || !meta.zh)
-    ? '<span class="warn">中文名未核實官方譯</span>'
-    : (meta.noIcon ? '<span class="warn">暫無已驗證圖示</span>' : "");
+    ? '<span class="warn">譯名待核</span>'
+    : (meta.noIcon ? '' : "");
   var icon;
   if (meta.icon) {
     const fb = escHtml((meta.zh || meta.en).slice(0, 2));
@@ -3318,7 +3286,7 @@ function matchRow(x, kind) {
 /** First short sentence from guide/tips; trim to ~40 CJK chars — no new strategy. */
 function oneLinePlan(sheet, c) {
   const raw = String((sheet && sheet.guide) || (c && c.tips) || "").trim();
-  if (!raw) return "暫時未有一眼計劃（資料薄）。";
+  if (!raw) return "暫無計劃";
   let s = raw.split(/[。！？\n]/)[0].trim();
   if (!s) s = raw;
   // drop trailing ；，、
@@ -3342,7 +3310,7 @@ function renderDetail(id) {
   syncLayoutSel();
   if (!c) {
     el.className = "detail empty";
-    el.innerHTML = "搜尋或撳一個英雄——頂部會出一眼計劃。";
+    el.innerHTML = "撳一個英雄開始";
     if (jump) jump.classList.remove("show");
     return;
   }
@@ -3355,7 +3323,7 @@ function renderDetail(id) {
   const b = sheet.build || null;
   const vs = sheet.vsItems || null;
   const buildThin = !!(b && b.thin);
-  const thinNote = (sheet.thin || buildThin) ? `<p class="note-disagree">資料薄／來源唔齊——只列有根據嘅，唔估贏率、唔發明裝。</p>` : "";
+  const thinNote = "";
   const plan = oneLinePlan(sheet, c);
 
   const weakTop = (c.weak && c.weak.length) ? c.weak.slice(0, 2) : [];
@@ -3378,8 +3346,6 @@ function renderDetail(id) {
   }
   if (hardNames.length) {
     glance += `<div class="glance-item g-hard"><span class="g-k">難打</span><div class="g-v">${hardNames.map(n => escHtml(n)).join("、")}</div></div>`;
-  } else if (!(sheet.struggles && sheet.struggles.length)) {
-    glance += `<div class="glance-item g-hard"><span class="g-k">難打</span><div class="g-v">池內樣本不足 · 唔虛構</div></div>`;
   }
   if (buildNames.length) {
     glance += `<div class="glance-item g-build"><span class="g-k">出裝</span><div class="g-v">${buildNames.map(n => escHtml(n)).join(" → ")}</div></div>`;
@@ -3390,15 +3356,15 @@ function renderDetail(id) {
 
   const weakHtml = (c.weak && c.weak.length)
     ? `<ul class="weak-list">${c.weak.map(w => `<li>${hl(w)}</li>`).join("")}</ul>`
-    : `<div class="empty-inline">未整理到獨立弱點。</div>`;
+    : `<div class="empty-inline">暫無</div>`;
 
   const favHtml = (sheet.favours && sheet.favours.length)
     ? `<div class="counter-list">${sheet.favours.map(x => matchRow(x, "fav")).join("")}</div>`
-    : `<div class="empty-inline">好打樣本不足。唔虛構。${sheet.thin ? "（資料薄）" : ""}</div>`;
+    : `<div class="empty-inline">暫無足夠樣本</div>`;
 
   const hardHtml = (sheet.struggles && sheet.struggles.length)
     ? `<div class="counter-list">${sheet.struggles.map(x => matchRow(x, "hard")).join("")}</div>`
-    : `<div class="empty-inline">難打樣本不足。唔虛構。</div>`;
+    : `<div class="empty-inline">暫無足夠樣本</div>`;
 
   let buildHtml;
   if (b && b.core && b.core.length) {
@@ -3407,7 +3373,7 @@ function renderDetail(id) {
     const thinTag = b.thin ? `<span class="badge even">Baron 出裝薄</span> ` : "";
     buildHtml = `${thinTag}<div class="item-row">${cards}</div>${situ}<p class="build-meta">${escHtml(b.lane || "Baron")} · ${escHtml(b.src || "")}</p>`;
   } else {
-    buildHtml = `<div class="empty-inline">未有可靠出裝來源；唔發明道具。</div>`;
+    buildHtml = `<div class="empty-inline">暫無出裝</div>`;
   }
 
   let vsHtml;
@@ -3425,7 +3391,7 @@ function renderDetail(id) {
     const note = vs.note ? `<p style="margin:8px 0 0;font-size:0.88rem;color:#cbd5e1;line-height:1.45">${hl(vs.note)}</p>` : "";
     vsHtml = `${rows}${note}<p class="build-meta">${escHtml(vs.src || "")}</p>`;
   } else {
-    vsHtml = `<div class="empty-inline">未整理到專克裝。</div>`;
+    vsHtml = `<div class="empty-inline">暫無</div>`;
   }
 
   let pickHtml = "";
@@ -3488,16 +3454,13 @@ function renderDetail(id) {
         </div>
         <div class="section buildsec">
           <h3><span class="dot"></span>出裝</h3>
-          <p class="hint tiny">Baron 核心（有來源先列）。</p>
           ${buildHtml}
         </div>
         <div class="section vssec">
           <h3><span class="dot"></span>專克裝</h3>
-          <p class="hint tiny">敵方係呢隻時可考慮。</p>
           ${vsHtml}
         </div>
         ${pickHtml}
-        <p class="note-disagree foot">數字有來源標註；有分歧會寫明。唔虛構名單／出裝。</p>
       </div>
     </details>
   `;
